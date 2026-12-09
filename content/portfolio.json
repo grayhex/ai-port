@@ -515,7 +515,7 @@
   "projects": {
     "colabike": {
       "name": {
-        "ru": "ColaBike",
+        "ru": "ColaBike.ru",
         "en": "ColaBike"
       },
       "description": {
@@ -579,11 +579,24 @@
           "url": "https://github.com/grayhex/colabike-android"
         }
       ],
-      "agents": []
+      "agents": [],
+      "galleryOrder": {
+        "dark": [
+          "1354dcc21c88c85fd8b32f97.webp",
+          "091f44bcc4b902564288051f.webp",
+          "a14da5ef1b4f0e051a907381.webp"
+        ],
+        "light": [
+          "708ac5a2630dd3548faa3c3a.webp",
+          "cd6047326006dac050f1d651.webp",
+          "2d0fff5e09b33fb773c53e73.webp",
+          "9af6bdc7adb1c057c921d9b0.webp"
+        ]
+      }
     },
     "mgo": {
       "name": {
-        "ru": "MGO",
+        "ru": "Mobile Games Online",
         "en": "MGO"
       },
       "description": {
@@ -632,11 +645,24 @@
           },
           "url": "https://github.com/grayhex/MGO"
         }
-      ]
+      ],
+      "agents": [],
+      "galleryOrder": {
+        "dark": [
+          "7affa8eab856cc5cc044353c.webp",
+          "b46588261c144d65f4e228bc.webp",
+          "830d7ffd49a6f9da29f5d456.webp"
+        ],
+        "light": [
+          "dbe6beaf6f1c3f825b6fea9d.webp",
+          "f49657026316a8cdd3645624.webp",
+          "0636f72a8995d7fbc2007996.webp"
+        ]
+      }
     },
     "mayakina": {
       "name": {
-        "ru": "Mayakina",
+        "ru": "Mayakina.ru",
         "en": "Mayakina"
       },
       "description": {
@@ -681,7 +707,16 @@
           },
           "url": "https://mayakina.ru/"
         }
-      ]
+      ],
+      "agents": [],
+      "galleryOrder": {
+        "light": [
+          "652b46d0a03f0cb8c618b6cd.webp"
+        ],
+        "dark": [
+          "7b651f0a98c69043818f58f7.webp"
+        ]
+      }
     },
     "5gensaves": {
       "name": {
@@ -737,7 +772,16 @@
           },
           "url": "https://github.com/grayhex/5GenSaves"
         }
-      ]
+      ],
+      "agents": [],
+      "galleryOrder": {
+        "dark": [
+          "9f9180ca88d1f24c08980a89.webp"
+        ],
+        "light": [
+          "1699e903888e953d7177ab7f.webp"
+        ]
+      }
     },
     "id52mod": {
       "name": {
@@ -863,7 +907,7 @@
     },
     "apollo-brick-games": {
       "name": {
-        "ru": "ApolloBrickGames",
+        "ru": "Bbrick-game.online",
         "en": "ApolloBrickGames"
       },
       "category": {
@@ -931,11 +975,15 @@
       ],
       "galleryOrder": {
         "dark": [
-          "brick-game.webp",
-          "prince-118.webp"
+          "c5a9bfd944f32783f6998769.webp",
+          "14724ca18b65de5f2172098a.webp",
+          "5641ccb56ffcef46038003b7.webp",
+          "9941721abb04023fe282d9c0.webp"
         ],
         "light": [
-          "crocodile-mario.webp"
+          "7644204d51758535436c1ff0.webp",
+          "32b52b0ba63f6dcfe2d93776.webp",
+          "35b9a6b24eeb108c9f348eb7.webp"
         ]
       }
     },
@@ -999,7 +1047,15 @@
           },
           "url": "https://afterl.ru/"
         }
-      ]
+      ],
+      "galleryOrder": {
+        "dark": [
+          "ac94c4b34c96215f3e2a11b8.webp"
+        ],
+        "light": [
+          "5d0dd22a567abf5fb7d5e93e.webp"
+        ]
+      }
     }
   },
   "contacts": {
