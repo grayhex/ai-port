@@ -70,29 +70,37 @@
   <main class="container">
     <section id="about" class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="specialty"><span aria-hidden="true">✦</span> <span id="profile-focus" data-en="Technology leadership &amp; AI agents">ИТ-руководство и AI-агенты</span></p>
-        <h1 id="hero-title">Sergey Cheptsov</h1>
-        <p class="hero-subtitle" id="profile-role" data-en="IT leader and technology business partner">ИТ-лидер и бизнес-партнёр</p>
-        <p class="hero-description" id="profile-intro" data-en="I help businesses turn complex technology initiatives into releases. I lead teams and portfolios in fintech, and use AI agents in my own software projects.">Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу командами и портфелями в финтехе, а в собственных проектах применяю AI-агентов от прототипа до тестирования и релиза.</p>
-        <div class="actions hero-actions">
-          <a class="button primary" href="#contacts"><span data-en="Get in touch">Связаться</span> <span aria-hidden="true">↓</span></a>
-          <a class="button" href="#experience" data-en="Experience">Опыт работы</a>
-          <a class="button" href="#projects" data-en="Projects">Проекты</a>
+        <div class="hero-portrait">
+          <span class="portrait-initials" aria-hidden="true">SC</span>
+          <img id="profile-portrait" alt="Sergey Cheptsov" width="144" height="174" hidden>
+        </div>
+        <div class="hero-heading">
+          <p class="specialty"><span aria-hidden="true">✦</span> <span id="profile-focus" data-en="Technology leadership &amp; AI agents">ИТ-руководство и AI-агенты</span></p>
+          <h1 id="hero-title">Sergey Cheptsov</h1>
+          <p class="hero-subtitle" id="profile-role" data-en="IT leader and technology business partner">ИТ-лидер и бизнес-партнёр</p>
+        </div>
+        <div class="hero-details">
+          <p class="hero-description" id="profile-intro" data-en="I help businesses turn complex technology initiatives into releases. I lead teams and portfolios in fintech, and use AI agents in my own software projects.">Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу командами и портфелями в финтехе, а в собственных проектах применяю AI-агентов от прототипа до тестирования и релиза.</p>
+          <div class="actions hero-actions">
+            <a class="button primary" href="#contacts"><span data-en="Get in touch">Связаться</span> <span aria-hidden="true">↓</span></a>
+            <a class="button" href="#experience" data-en="Experience">Опыт работы</a>
+            <a class="button" href="#projects" data-en="Projects">Проекты</a>
+          </div>
         </div>
       </div>
-      <aside class="terminal" aria-label="Симуляция CLI AI-агента" data-en-label="AI agent CLI simulation">
+      <aside class="terminal" aria-label="Демонстрация работы AI-агента" data-en-label="AI agent walkthrough">
         <div class="terminal-bar">
           <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span>grayhex@dev · ~/portfolio</span>
-          <span class="terminal-mode"><span data-en="Simulation">Симуляция</span></span>
+          <span>grayhex@dev · ~/ai-port</span>
+          <span class="terminal-mode">bash</span>
         </div>
-        <p class="sr-only" data-en="Demo: an agent reads project cards, adds a keyboard-accessible screenshot carousel and runs a syntax check.">Демонстрация. Агент изучает карточки проектов, добавляет галерею с навигацией с клавиатуры и проверяет синтаксис.</p>
+        <p class="sr-only" data-en="An agent walks through the gallery build, shows a code diff and runs checks.">Агент разбирает сборку галереи, показывает изменения в коде и запускает проверки.</p>
         <div class="terminal-log" aria-hidden="true">
-          <p class="command"><span>$</span> agent run "Improve project previews"</p>
-          <p class="agent-output">› Read project cards and screenshot sources</p>
-          <p class="agent-output">› Add an accessible screenshot carousel</p>
-          <p class="command"><span>$</span> node --check app.js</p>
-          <p class="success">✓ Syntax check passed</p>
+          <p class="command"><span>$</span> rg -n 'galleryOrder|order_gallery' scripts/build.py</p>
+          <p class="path-output"><span>↳</span> scripts/build.py · order_gallery(paths, preferred)</p>
+          <p class="command"><span>$</span> git diff -- scripts/build.py</p>
+          <p class="diff-output"><span>+</span> ranked = {name: index for index, name in enumerate(preferred)}</p>
+          <p class="command"><span>$</span> python3 -m unittest discover -s tests -v</p>
         </div>
         <div class="terminal-footer" hidden>
           <span class="terminal-stage"></span>

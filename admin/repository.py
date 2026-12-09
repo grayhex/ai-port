@@ -15,6 +15,7 @@ from scripts.build import IMAGE_EXTENSIONS, THEMES, order_gallery
 
 
 PROFILE = "content/portfolio.json"
+PORTRAITS = "assets/profile/"
 BRANCH = "refs/heads/main"
 TRACKED = "refs/portfolio-editor/main"
 REVISION = re.compile(r"[0-9a-f]{40}")
@@ -70,8 +71,11 @@ def validate_links(value, field, direct=False):
             raise InvalidEdit(f"{field}: допустимы адреса " + ("https://, mailto: и tel:." if direct else "https://."))
 
 
-def validate_profile(profile, project_keys, existing_logos):
+def validate_profile(profile, project_keys, existing_logos, existing_portraits):
     intro = record(profile.get("intro"), "Обо мне")
+    photo = intro.get("photo")
+    if photo and (not isinstance(photo, str) or photo not in existing_portraits):
+        raise InvalidEdit("Загрузите новое фото или уберите текущее.")
     for key in ("focus", "role", "description", "experienceDescription"):
         bilingual(intro.get(key), "Обо мне")
     for highlight in array(intro.get("highlights"), "Показатели", 20):
@@ -187,7 +191,7 @@ class Repository:
     def image(self, revision, path):
         parts = PurePosixPath(path).parts
         if (not REVISION.fullmatch(revision) or len(parts) < 3 or parts[0] != "assets"
-                or parts[1] not in ("screenshots", "logos") or ".." in parts
+                or parts[1] not in ("screenshots", "logos", "profile") or ".." in parts
                 or PurePosixPath(path).suffix.lower() not in IMAGE_EXTENSIONS):
             raise InvalidEdit("Изображение недоступно.")
         return self.git("show", f"{revision}:{path}")
@@ -212,10 +216,17 @@ class Repository:
             profile = record(deepcopy(payload.get("profile")), "Сайт")
             projects = old_profile["projects"]
             logo_files = set(self.paths(base, "assets/logos/"))
-            validate_profile(profile, set(projects), logo_files)
+            portrait_files = set(self.paths(base, PORTRAITS))
+            validate_profile(profile, set(projects), logo_files, portrait_files)
             edits = record(payload.get("galleries", {}), "Галереи")
             logos = record(payload.get("logos", {}), "Логотипы")
             changes = {}
+            uploaded_photo = payload.get("profilePhoto")
+            if uploaded_photo is not None:
+                profile["intro"]["photo"] = self.store_asset(PORTRAITS, uploaded_photo, changes)
+            previous_photo = old_profile["intro"].get("photo")
+            if previous_photo in portrait_files and previous_photo != profile["intro"].get("photo"):
+                changes[previous_photo] = None
 
             for index, uploaded in logos.items():
                 if not index.isdecimal() or int(index) >= len(profile["experience"]):

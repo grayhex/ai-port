@@ -7,20 +7,46 @@
   const replay = terminal.querySelector('[data-terminal-replay]');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  const transcript = [
-    {type: 'command', text: 'agent run "Improve project previews"'},
-    {type: 'agent-output', en: 'Read the cards and screenshot sources', ru: 'Изучаю карточки и исходные скриншоты'},
-    {type: 'agent-output', en: 'Plan: preserve aspect ratios and add keyboard navigation', ru: 'План: сохранить пропорции и добавить навигацию с клавиатуры'},
-    {type: 'changed', en: 'Edited index.html, styles.css and app.js', ru: 'Обновлены index.html, styles.css и app.js'},
-    {type: 'command', text: 'node --check app.js'},
-    {type: 'success', en: 'Syntax check passed', ru: 'Синтаксис проверен'},
-    {type: 'command', text: 'git diff --stat'},
-    {type: 'agent-output', text: '3 files changed, 48 insertions(+), 12 deletions(-)'},
-    {type: 'success', en: 'Preview ready for review', ru: 'Превью готово к просмотру'},
+  const workflow = [
+    {
+      ru: 'Разбор задачи', en: 'Inspecting',
+      lines: [
+        {type: 'command', text: 'git status --short'},
+        {type: 'agent-output', en: 'Task: keep the gallery order set in the editor', ru: 'Задача: сохранить порядок кадров из редактора'},
+        {type: 'command', text: "rg -n 'galleryOrder|order_gallery' scripts/build.py"},
+        {type: 'path-output', text: 'scripts/build.py:16 · order_gallery(paths, preferred)'},
+        {type: 'agent-output', en: 'Keep manually ordered frames first and append new files by name.', ru: 'Сначала кадры из редактора, новые файлы — по имени.'},
+      ],
+    },
+    {
+      ru: 'Правка кода', en: 'Editing',
+      lines: [
+        {type: 'command', text: 'git diff -- scripts/build.py'},
+        {type: 'path-output', text: '@@ def order_gallery(paths, preferred):'},
+        {type: 'diff-output', text: 'ranked = {name: index for index, name in enumerate(preferred)}'},
+        {type: 'diff-output', text: 'name = Path(path).name'},
+        {type: 'diff-output', text: 'return ranked.get(name, len(ranked)), name.casefold(), name'},
+        {type: 'agent-output', en: 'Both themes use the same ordering function.', ru: 'Обе темы используют одну функцию сортировки.'},
+      ],
+    },
+    {
+      ru: 'Проверки', en: 'Verifying',
+      lines: [
+        {type: 'command', text: 'python3 scripts/build.py /tmp/portfolio-preview'},
+        {type: 'command', text: 'python3 -m unittest discover -s tests -v'},
+        {type: 'success', text: 'test_link_attaches_session_and_redirects_without_key'},
+        {type: 'success', text: 'test_unknown_or_expired_link_grants_no_cookie'},
+        {type: 'path-output', text: 'Ran 3 tests · OK'},
+        {type: 'command', text: 'git diff --check'},
+        {type: 'success', en: 'Build and checks passed. Ready for review.', ru: 'Сборка и проверки прошли. Можно смотреть дифф.'},
+      ],
+    },
   ];
-  const markers = {'command': '$', 'agent-output': '›', 'changed': '+', 'success': '✓'};
+  const transcript = workflow.flatMap(({lines, ...phase}) => lines.map((line) => ({...line, phase})));
+  const markers = {command: '$', 'agent-output': '›', 'path-output': '↳', 'diff-output': '+', success: '✓'};
+  const visibleRows = 8;
   let cursor = 0;
-  let characters = 0;
+  let characters = transcript[0].text.length;
   let timer;
   let playing = !reducedMotion.matches;
   let visible = !('IntersectionObserver' in window);
@@ -30,12 +56,12 @@
 
   function draw() {
     const shown = playing || !reducedMotion.matches ? cursor + 1 : transcript.length;
-    const rows = transcript.slice(Math.max(0, shown - 6), shown).map((row, offset) => {
+    const rows = transcript.slice(Math.max(0, shown - visibleRows), shown).map((row, offset) => {
       const line = document.createElement('p');
       const mark = document.createElement('span');
       mark.textContent = markers[row.type];
       line.className = row.type;
-      const isTyping = row.type === 'command' && shown === cursor + 1 && offset === Math.min(shown, 6) - 1;
+      const isTyping = row.type === 'command' && shown === cursor + 1 && offset === Math.min(shown, visibleRows) - 1;
       const content = isTyping ? text(row).slice(0, characters) : text(row);
       line.append(mark, document.createTextNode(content));
       if (isTyping && playing) {
@@ -46,12 +72,12 @@
       return line;
     });
     log.replaceChildren(...rows);
+    stage.textContent = playing ? transcript[cursor].phase[lang()] : lang() === 'en' ? 'Paused' : 'Пауза';
   }
 
   function updateControls() {
     const english = lang() === 'en';
     toggle.textContent = playing ? (english ? 'Pause' : 'Пауза') : (english ? 'Play' : 'Запуск');
-    stage.textContent = playing ? (english ? 'Agent session' : 'Сессия агента') : (english ? 'Paused' : 'Пауза');
     terminal.classList.toggle('terminal-playing', playing);
   }
 
@@ -65,14 +91,15 @@
     if (row.type === 'command' && characters < text(row).length) {
       characters++;
       draw();
-      queue(26);
+      queue(characters % 9 === 0 ? 36 : 18);
       return;
     }
     const next = (cursor + 1) % transcript.length;
     cursor = next;
     characters = 0;
     draw();
-    queue(next === transcript.length - 1 ? 5100 : transcript[next].type === 'command' ? 300 : 850);
+    const nextType = transcript[next].type;
+    queue(next === transcript.length - 1 ? 4900 : nextType === 'command' ? 300 : nextType === 'diff-output' ? 280 : 680);
   }
 
   function replayFromStart() {

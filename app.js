@@ -11,7 +11,11 @@ const labels = Array.from(document.querySelectorAll('[data-en-label]'), (node) =
 const timeline = document.querySelector('.timeline');
 const highlights = document.querySelector('.profile-highlights');
 const contactLinks = document.querySelector('.contact-links');
+const portrait = document.querySelector('#profile-portrait');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+portrait.addEventListener('load', () => { portrait.hidden = false; });
+portrait.addEventListener('error', () => { portrait.hidden = true; });
 
 let language = root.lang === 'en' ? 'en' : 'ru';
 let profileData;
@@ -119,6 +123,9 @@ const carousels = Array.from(document.querySelectorAll('.project-card[data-proje
   const project = card.dataset.project;
   const cover = card.querySelector('.cover');
   const image = cover.querySelector('img');
+  image.addEventListener('load', () => {
+    if (!reducedMotion.matches) image.animate([{opacity: .55}, {opacity: 1}], {duration: 260, easing: 'ease-out'});
+  });
   const count = cover.querySelector('.cover-count');
   const enlarge = cover.querySelector('.cover-enlarge');
   const buttons = Array.from(cover.querySelectorAll('[data-cover-step]'));
@@ -298,6 +305,12 @@ function renderLinks(items, allowDirect) {
 function renderProfile() {
   if (!profileData) return;
   const {intro, experience, projects, contacts} = profileData;
+  if (intro.photo && portrait.getAttribute('src') !== intro.photo) {
+    portrait.src = intro.photo;
+  } else if (!intro.photo) {
+    portrait.hidden = true;
+    portrait.removeAttribute('src');
+  }
   if (intro.focus) document.querySelector('#profile-focus').textContent = localText(intro.focus);
   if (intro.experienceDescription) document.querySelector('#experience-description').textContent = localText(intro.experienceDescription);
   document.querySelector('#profile-role').textContent = localText(intro.role);
@@ -337,9 +350,9 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
       reveal.unobserve(target);
       if (reducedMotion.matches) continue;
       target.animate([
-        {opacity: 0.5, transform: 'translateY(10px)'},
-        {opacity: 1, transform: 'translateY(0)'},
-      ], {duration: 360, easing: 'ease-out'});
+        {opacity: 0.55, translate: '0 15px'},
+        {opacity: 1, translate: '0 0'},
+      ], {duration: 440, easing: 'cubic-bezier(.2,.75,.25,1)'});
     }
   }, {threshold: 0.1});
   for (const item of document.querySelectorAll('.project-card, .contact-section')) reveal.observe(item);

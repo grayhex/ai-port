@@ -15,6 +15,7 @@ let state;
 let galleries = {};
 let galleryEdits = new Set();
 let logoUploads = new Map();
+let profilePhoto = null;
 let openJobs = new Set();
 const previewUrls = new Set();
 let dirty = false;
@@ -260,7 +261,17 @@ function projectFields(container) {
 function aboutFields(container) {
   const intro = state.profile.intro;
   const panel = node('section', '', 'panel');
-  panel.append(bilingual(intro, 'focus', 'Метка в шапке'),
+  const photo = profilePhoto || (intro.photo ? {path: intro.photo} : null);
+  const files = node('div', '', 'logo-row');
+  if (photo) files.append(picture(photo, 'portrait-preview'));
+  files.append(imagePicker('Загрузить фото', false, ([uploaded]) => { profilePhoto = uploaded; }));
+  if (photo) files.append(action('Убрать фото', () => {
+    profilePhoto = null;
+    delete intro.photo;
+    markChanged();
+    render();
+  }, 'delete'));
+  panel.append(files, bilingual(intro, 'focus', 'Метка в шапке'),
     bilingual(intro, 'role', 'Должность / сфера'),
     bilingual(intro, 'description', 'Текст обо мне', true),
     bilingual(intro, 'experienceDescription', 'Вводный текст блока опыта', true));
@@ -356,6 +367,7 @@ async function load(afterPublish = false) {
   ]));
   galleryEdits = new Set();
   logoUploads = new Map();
+  profilePhoto = null;
   selectedProject ??= Object.keys(state.profile.projects)[0];
   dirty = false;
   document.querySelector('#account').textContent = `@${result.login} · grayhex/ai-port`;
@@ -408,7 +420,7 @@ publishButton.addEventListener('click', async () => {
     const result = await request('/api/publish', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits, logos}),
+      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits, logos, profilePhoto: profilePhoto?.upload}),
     });
     dirty = false;
     const message = result.changed
