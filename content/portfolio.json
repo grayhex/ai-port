@@ -162,7 +162,7 @@
         {
           "kind": "number",
           "value": {
-            "ru": "2+ года",
+            "ru": "2.5 года",
             "en": "2+ years"
           },
           "label": {
@@ -173,33 +173,14 @@
           "tone": "violet"
         },
         {
-          "kind": "bars",
-          "value": {
-            "ru": "8–12",
-            "en": "8–12"
-          },
+          "kind": "ring",
+          "value": {},
           "label": {
-            "ru": "Команд в стриме",
-            "en": "Teams in the stream"
+            "ru": "99% выполнения технологических целей стрима"
           },
-          "icon": "people",
-          "tone": "cyan",
-          "points": [
-            {
-              "value": 8,
-              "label": {
-                "ru": "От",
-                "en": "From"
-              }
-            },
-            {
-              "value": 12,
-              "label": {
-                "ru": "До",
-                "en": "To"
-              }
-            }
-          ]
+          "tone": "amber",
+          "icon": "trend",
+          "percent": 99
         }
       ]
     },
@@ -907,7 +888,7 @@
     },
     "apollo-brick-games": {
       "name": {
-        "ru": "Bbrick-game.online",
+        "ru": "Brick-game.online",
         "en": "ApolloBrickGames"
       },
       "category": {
@@ -1081,7 +1062,27 @@
     ]
   },
   "settings": {
-    "defaultTheme": "light",
-    "englishEnabled": false
-  }
+    "defaultTheme": "dark",
+    "englishEnabled": false,
+    "sectionTitles": {
+      "projects": {
+        "ru": "Личные проекты",
+        "en": "Projects"
+      },
+      "experience": {
+        "ru": "Профиссиональный опыт",
+        "en": "Experience"
+      }
+    }
+  },
+  "projectOrder": [
+    "apollo-brick-games",
+    "colabike",
+    "mgo",
+    "mayakina",
+    "afterlight",
+    "5gensaves",
+    "id52mod",
+    "symbian"
+  ]
 }
