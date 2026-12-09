@@ -1060,7 +1060,7 @@
   },
   "contacts": {
     "description": {
-      "ru": "Готов обсудить руководящие роли в ИТ, сотрудничество и проекты разработки.",
+      "ru": "Доступен к найму. Готов обсудить руководящие роли в ИТ, сотрудничество и реализацию ваших проектов.",
       "en": "I'm open to discussing technology leadership roles, partnerships and development projects."
     },
     "links": [
@@ -1070,6 +1070,13 @@
           "en": "GitHub"
         },
         "url": "https://github.com/grayhex"
+      },
+      {
+        "label": {
+          "ru": "Telegram",
+          "en": ""
+        },
+        "url": "https://t.me/grayhex"
       }
     ]
   },
