@@ -8,7 +8,7 @@ from pathlib import Path
 import re
 import secrets
 import subprocess
-from threading import Lock
+from time import monotonic
 from urllib.parse import parse_qs, urlsplit
 
 from admin.repository import Conflict, InvalidEdit, Repository
@@ -19,8 +19,8 @@ OWNER = "grayhex"
 REPO = "grayhex/ai-port"
 PORT = 8765
 COOKIE = "portfolio_editor_session"
+ACCESS_LIFETIME = 15 * 60
 MAX_BODY = 36 * 1024 * 1024
-PUBLIC_FILES = {"/signin.html": "signin.html", "/signin.js": "signin.js"}
 PRIVATE_FILES = {"/": "index.html", "/editor.js": "editor.js", "/styles.css": "styles.css"}
 
 
@@ -31,16 +31,14 @@ class EditorServer(ThreadingHTTPServer):
         self.repository = repository
         self.session = secrets.token_urlsafe(32)
         self.access_key = secrets.token_urlsafe(32)
-        self.access_lock = Lock()
+        self.access_expires = monotonic() + ACCESS_LIFETIME
 
-    def grant_access(self, key):
-        with self.access_lock:
-            if not self.access_key or not isinstance(key, str) or not key.isascii():
-                return False
-            if not secrets.compare_digest(key, self.access_key):
-                return False
-            self.access_key = None
-            return True
+    def access_url(self):
+        return f"{self.origin}/open/{self.access_key}"
+
+    def accepts_key(self, key):
+        return (key.isascii() and secrets.compare_digest(key, self.access_key)
+                and monotonic() < self.access_expires)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -81,10 +79,23 @@ class Handler(BaseHTTPRequestHandler):
         kind = mimetypes.guess_type(filename)[0] or "application/octet-stream"
         self.response(HTTPStatus.OK, path.read_bytes(), kind + "; charset=utf-8")
 
+    def open_editor(self, key):
+        headers = [("Location", "/")]
+        if not self.authorized():
+            if not self.server.accepts_key(key):
+                self.json(HTTPStatus.UNAUTHORIZED, {
+                    "error": "Ссылка недействительна или просрочена. Перезапустите редактор и откройте ссылку из терминала."
+                })
+                return
+            secure = "; Secure" if self.server.origin.startswith("https://") else ""
+            cookie = f"{COOKIE}={self.server.session}; HttpOnly; SameSite=Lax; Path=/{secure}"
+            headers.append(("Set-Cookie", cookie))
+        self.response(HTTPStatus.SEE_OTHER, b"", "text/plain; charset=utf-8", headers)
+
     def do_GET(self):
         route = urlsplit(self.path)
-        if route.path in PUBLIC_FILES:
-            self.file(PUBLIC_FILES[route.path])
+        if route.path.startswith("/open/"):
+            self.open_editor(route.path.removeprefix("/open/"))
             return
         if not self.authorized():
             self.json(HTTPStatus.UNAUTHORIZED, {"error": "Откройте ссылку входа из терминала редактора."})
@@ -110,12 +121,12 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 self.json(HTTPStatus.BAD_GATEWAY, {"error": "Не удалось прочитать ветку main на GitHub."})
 
-    def read_body(self, limit=MAX_BODY):
+    def read_body(self):
         try:
             size = int(self.headers.get("Content-Length", "0"))
         except ValueError as error:
             raise InvalidEdit("Некорректный запрос.") from error
-        if size < 1 or size > limit:
+        if size < 1 or size > MAX_BODY:
             raise InvalidEdit("Размер этого запроса превышает допустимый предел.")
         self.connection.settimeout(60)
         return json.loads(self.rfile.read(size))
@@ -124,19 +135,6 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Origin") != self.server.origin or self.headers.get_content_type() != "application/json":
             self.json(HTTPStatus.FORBIDDEN, {"error": "Запрос отклонён."})
             return
-        if self.path == "/api/session":
-            try:
-                payload = self.read_body(1024)
-            except (InvalidEdit, ValueError):
-                payload = None
-            if not isinstance(payload, dict) or not self.server.grant_access(payload.get("key")):
-                self.json(HTTPStatus.UNAUTHORIZED, {"error": "Ссылка уже использована или недействительна. Перезапустите редактор."})
-                return
-            secure = "; Secure" if self.server.origin.startswith("https://") else ""
-            session_cookie = f"{COOKIE}={self.server.session}; HttpOnly; SameSite=Strict; Path=/{secure}"
-            self.json(HTTPStatus.OK, {"ok": True}, [("Set-Cookie", session_cookie)])
-            return
-
         if not self.authorized():
             self.json(HTTPStatus.UNAUTHORIZED, {"error": "Сессия редактора завершилась."})
             return
@@ -193,7 +191,7 @@ def main():
             print(f"GitHub подтвердил доступ @{login}.", flush=True)
             if origin.startswith("https://"):
                 print(f"В Codespaces оставьте порт {PORT} в режиме Private.", flush=True)
-            print(f"Откройте одноразовую ссылку: {origin}/signin.html#{server.access_key}", flush=True)
+            print(f"Откройте редактор (ссылка действует 15 минут): {server.access_url()}", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:
         pass
