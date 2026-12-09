@@ -693,6 +693,146 @@
           "url": "https://github.com/grayhex/s60modern"
         }
       ]
+    },
+    "apollo-brick-games": {
+      "name": {
+        "ru": "ApolloBrickGames",
+        "en": "ApolloBrickGames"
+      },
+      "category": {
+        "ru": "Браузерные ретроигры",
+        "en": "Browser retro games"
+      },
+      "status": {
+        "tone": "live",
+        "label": {
+          "ru": "Доступен онлайн",
+          "en": "Available online"
+        }
+      },
+      "description": {
+        "ru": "Коллекция карманных Brick Game в браузере. Воссоздаёт корпуса, ЖК-экраны, звук и управление оригинальных игрушек. Играть можно с клавиатуры, геймпада или сенсорного экрана.",
+        "en": "A browser collection of pocket Brick Game toys that recreates their shells, LCDs, sound and controls. Play with a keyboard, gamepad or touchscreen."
+      },
+      "development": {
+        "ru": "Игровая логика отделена от интерфейса. Canvas 2D рисует ЖК-экран, Web Audio синтезирует звук. Веб-версия работает на Cloudflare Workers, игровые сценарии проверяются в Playwright.",
+        "en": "Game logic is separate from the interface. Canvas 2D renders the LCD and Web Audio synthesizes sound. The web release runs on Cloudflare Workers, with Playwright covering gameplay flows."
+      },
+      "technologies": [
+        {
+          "label": "TypeScript",
+          "tone": "blue"
+        },
+        {
+          "label": "Vite",
+          "tone": "violet"
+        },
+        {
+          "label": "Canvas 2D",
+          "tone": "cyan"
+        },
+        {
+          "label": "Web Audio",
+          "tone": "rose"
+        },
+        {
+          "label": "Cloudflare Workers",
+          "tone": "amber"
+        },
+        {
+          "label": "Playwright",
+          "tone": "green"
+        }
+      ],
+      "models": [],
+      "agents": [],
+      "links": [
+        {
+          "label": {
+            "ru": "Открыть игру",
+            "en": "Play online"
+          },
+          "url": "https://brick-game.online/"
+        },
+        {
+          "label": {
+            "ru": "GitHub",
+            "en": "GitHub"
+          },
+          "url": "https://github.com/grayhex/ApolloBrickGames"
+        }
+      ],
+      "galleryOrder": {
+        "dark": [
+          "brick-game.webp",
+          "prince-118.webp"
+        ],
+        "light": [
+          "crocodile-mario.webp"
+        ]
+      }
+    },
+    "afterlight": {
+      "name": {
+        "ru": "Afterlight",
+        "en": "Afterlight"
+      },
+      "category": {
+        "ru": "Цифровое наследие",
+        "en": "Digital legacy"
+      },
+      "status": {
+        "tone": "beta",
+        "label": {
+          "ru": "MVP",
+          "en": "MVP"
+        }
+      },
+      "description": {
+        "ru": "Сервис цифрового наследия. Пользователь заранее создаёт цифровой сейф и назначает получателей. Доступ к данным открывается по заданным условиям после подтверждения события.",
+        "en": "A digital legacy service. Users set up digital vaults and designate recipients in advance. Access to the data follows preset rules once the relevant event has been verified."
+      },
+      "development": {
+        "ru": "Веб-интерфейс на Next.js и отдельный API на NestJS. Prisma связывает API с PostgreSQL. Развёртывание через Docker Compose, основные сценарии покрыты модульными и интеграционными тестами.",
+        "en": "A Next.js web interface and a separate NestJS API backed by PostgreSQL through Prisma. Docker Compose handles deployment, with unit and integration tests for core flows."
+      },
+      "technologies": [
+        {
+          "label": "TypeScript",
+          "tone": "blue"
+        },
+        {
+          "label": "Next.js",
+          "tone": "violet"
+        },
+        {
+          "label": "NestJS",
+          "tone": "rose"
+        },
+        {
+          "label": "Prisma",
+          "tone": "cyan"
+        },
+        {
+          "label": "PostgreSQL",
+          "tone": "blue"
+        },
+        {
+          "label": "Docker Compose",
+          "tone": "green"
+        }
+      ],
+      "models": [],
+      "agents": [],
+      "links": [
+        {
+          "label": {
+            "ru": "Сайт Afterlight",
+            "en": "Afterlight website"
+          },
+          "url": "https://afterl.ru/"
+        }
+      ]
     }
   },
   "contacts": {

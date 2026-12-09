@@ -22,6 +22,7 @@ EDITABLE_PATHS = (PROFILE, RESUME, "assets/screenshots/", "assets/logos/", PORTR
 BRANCH = "refs/heads/main"
 TRACKED = "refs/portfolio-editor/main"
 REVISION = re.compile(r"[0-9a-f]{40}")
+PROJECT_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 TONES = {"violet", "blue", "cyan", "green", "amber", "rose"}
 HIGHLIGHT_MOTIONS = ("none", "lift", "pulse", "tilt")
 MAX_IMAGE = 8 * 1024 * 1024
@@ -100,12 +101,15 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits, 
             raise InvalidEdit("Загрузите новую иконку показателя или уберите текущую.")
 
     projects = record(profile.get("projects"), "Проекты")
-    if set(projects) != project_keys:
-        raise InvalidEdit("Состав проектов изменился. Обновите редактор.")
+    if not project_keys.issubset(projects):
+        raise InvalidEdit("В редакторе отсутствуют опубликованные проекты. Обновите данные из GitHub.")
     for key, project in projects.items():
+        if key not in project_keys and (len(key) > 64 or not PROJECT_ID.fullmatch(key)):
+            raise InvalidEdit("Недопустимый идентификатор нового проекта.")
         project = record(project, key)
         for field in ("name", "category", "description", "development"):
-            bilingual(project.get(field), f"{key} · {field}", required=field == "name")
+            bilingual(project.get(field), "Название проекта" if field == "name" else f"{key} · {field}",
+                      required=field == "name")
         status = record(project.get("status"), "Статус")
         bilingual(status.get("label"), "Статус")
         if status.get("tone") not in ("live", "beta", "paused"):
@@ -250,12 +254,13 @@ class Repository:
             self.check_revision(expected, base)
             old_profile = self.read_profile(base)
             profile = record(deepcopy(payload.get("profile")), "Сайт")
-            projects = old_profile["projects"]
+            old_projects = old_profile["projects"]
             logo_files = set(self.paths(base, "assets/logos/"))
             portrait_files = set(self.paths(base, PORTRAITS))
             highlight_icons = {path for path in self.paths(base, HIGHLIGHT_ICONS)
                                if PurePosixPath(path).suffix.lower() in IMAGE_EXTENSIONS}
-            validate_profile(profile, set(projects), logo_files, portrait_files, highlight_icons)
+            validate_profile(profile, set(old_projects), logo_files, portrait_files, highlight_icons)
+            projects = profile["projects"]
             edits = record(payload.get("galleries", {}), "Галереи")
             logos = record(payload.get("logos", {}), "Логотипы")
             icons = record(payload.get("highlightIcons", {}), "Иконки показателей")
@@ -278,11 +283,11 @@ class Repository:
             self.replace_indexed_images(logos, profile["experience"], "logo", "assets/logos/", changes)
             self.replace_indexed_images(icons, profile["intro"]["highlights"], "icon", HIGHLIGHT_ICONS, changes)
 
-            for project in profile["projects"]:
-                old_order = projects[project].get("galleryOrder", {})
-                profile["projects"][project].pop("galleryOrder", None)
+            for project, data in projects.items():
+                old_order = old_projects.get(project, {}).get("galleryOrder", {})
+                data.pop("galleryOrder", None)
                 if old_order:
-                    profile["projects"][project]["galleryOrder"] = deepcopy(old_order)
+                    data["galleryOrder"] = deepcopy(old_order)
             for project, modes in edits.items():
                 if project not in projects:
                     raise InvalidEdit("Проект для галереи не найден.")
@@ -304,7 +309,7 @@ class Repository:
                             final.append(path)
                     for removed in existing.difference(final):
                         changes[removed] = None
-                    order = profile["projects"][project].setdefault("galleryOrder", {})
+                    order = projects[project].setdefault("galleryOrder", {})
                     order[theme] = [PurePosixPath(path).name for path in final]
 
             old_logos = {job.get("logo") for job in old_profile["experience"]} & logo_files

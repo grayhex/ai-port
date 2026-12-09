@@ -237,16 +237,35 @@ function galleryEditor(project, theme) {
 
 function projectFields(container) {
   const projects = state.profile.projects;
-  const names = Object.fromEntries(Object.entries(projects).map(([id, project]) =>
-    [id, project.name.ru || project.name.en || project.name]));
-  const project = projects[selectedProject];
-  container.append(choice('Карточка', selectedProject, names, (key) => {
-    selectedProject = key;
+  const names = Object.fromEntries(Object.entries(projects).map(([id, project]) => [id,
+    typeof project.name === 'string' ? project.name : project.name.ru || project.name.en || 'Новый проект']));
+  const toolbar = node('div', '', 'project-toolbar');
+  if (selectedProject) {
+    toolbar.append(choice('Карточка', selectedProject, names, (key) => {
+      selectedProject = key;
+      render();
+    }, false));
+  }
+  toolbar.append(action('Добавить проект', () => {
+    selectedProject = crypto.randomUUID();
+    projects[selectedProject] = {
+      name: {}, category: {}, description: {}, development: {}, status: {label: {}, tone: 'live'},
+      links: [], technologies: [], models: [], agents: [],
+    };
+    galleries[selectedProject] = {dark: [], light: []};
+    markChanged();
     render();
-  }, false));
+    outlet.querySelector('.translated input').focus();
+  }, 'primary'));
+  container.append(toolbar);
+  const project = projects[selectedProject];
+  if (!project) return;
   const main = node('section', '', 'panel');
-  main.append(node('h3', 'Карточка'),
-    bilingual(project, 'name', 'Название'),
+  const name = bilingual(project, 'name', 'Название');
+  name.addEventListener('input', () => {
+    toolbar.querySelector('option:checked').textContent = project.name.ru || project.name.en || 'Новый проект';
+  });
+  main.append(node('h3', 'Карточка'), name,
     bilingual(project, 'category', 'Категория'),
     bilingual(project.status, 'label', 'Текст статуса на карточке'),
     choice('Цвет статуса', project.status.tone, {live: 'Зелёный', beta: 'Янтарный', paused: 'Фиолетовый'},
@@ -266,6 +285,16 @@ function projectFields(container) {
   };
   container.append(main, technologies, tags('models', 'AI-модели'), tags('agents', 'AI-инструменты'),
     linksEditor('Кнопки и ссылки', project.links), galleryEditor(selectedProject, 'dark'), galleryEditor(selectedProject, 'light'));
+  if (!Object.hasOwn(state.galleries, selectedProject)) {
+    container.append(action('Убрать черновик проекта', () => {
+      delete projects[selectedProject];
+      delete galleries[selectedProject];
+      for (const theme of ['dark', 'light']) galleryEdits.delete(`${selectedProject}/${theme}`);
+      selectedProject = Object.keys(projects).at(-1);
+      markChanged();
+      render();
+    }, 'delete'));
+  }
 }
 
 function aboutFields(container) {
@@ -549,7 +578,7 @@ async function load(afterPublish = false) {
   highlightUploads = new Map();
   profilePhoto = null;
   resumeMarkdown = undefined;
-  selectedProject ??= Object.keys(state.profile.projects)[0];
+  if (!Object.hasOwn(state.profile.projects, selectedProject)) selectedProject = Object.keys(state.profile.projects)[0];
   dirty = false;
   document.querySelector('#account').textContent = `@${result.login} · grayhex/ai-port`;
   render();

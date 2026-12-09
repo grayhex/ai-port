@@ -36,6 +36,8 @@ button:disabled { opacity: .48; cursor: default; }
   border-bottom: 1px solid var(--border);
 }
 .publish-actions, .row-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+.project-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.project-toolbar .field { flex: 1 1 200px; }
 .primary { background: #6a4bc3; border-color: #aa91ff; font-weight: 650; color: white; }
 .workspace {
   display: grid;

@@ -173,7 +173,8 @@ function keyboardSteps(event, step) {
   step(event.key === 'ArrowLeft' ? -1 : 1);
 }
 
-const carousels = Array.from(document.querySelectorAll('.project-card[data-project]'), (card) => {
+const projectCards = [...document.querySelectorAll('.project-card[data-project]')];
+const carousels = projectCards.map((card) => {
   const project = card.dataset.project;
   const cover = card.querySelector('.cover');
   const image = cover.querySelector('img');
@@ -304,10 +305,10 @@ function renderExperience(experience) {
 }
 
 function renderProjects(projects) {
-  for (const [id, project] of Object.entries(projects)) {
-    const heading = document.getElementById(`${id}-title`);
-    const card = heading?.closest('.project-card');
-    if (!card) continue;
+  for (const card of projectCards) {
+    if (!Object.hasOwn(projects, card.dataset.project)) continue;
+    const project = projects[card.dataset.project];
+    const heading = card.querySelector('h3');
     if (project.links) {
       const projectLinks = renderLinks(project.links, false);
       const sources = projectLinks.filter((link) => new URL(link.href).hostname === 'github.com');
