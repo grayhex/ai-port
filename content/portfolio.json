@@ -667,5 +667,9 @@
         "url": "https://github.com/grayhex"
       }
     ]
+  },
+  "settings": {
+    "defaultTheme": "light",
+    "englishEnabled": false
   }
 }
