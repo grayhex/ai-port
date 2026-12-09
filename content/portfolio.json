@@ -766,11 +766,11 @@
     },
     "id52mod": {
       "name": {
-        "ru": "ID52Mod",
+        "ru": "ICOM IC-52 Custom firmware",
         "en": "ID52Mod"
       },
       "description": {
-        "ru": "Русская локализация и обновлённый интерфейс портативного Icom ID‑52A/E. Проект добавляет более читаемые темы и небольшие улучшения для повседневной работы с рацией.",
+        "ru": "Русская локализация и обновлённый интерфейс портативного Icom ID‑52A/E. Проект добавляет более читаемые темы и улучшения для повседневной работы с рацией.",
         "en": "Russian localization and a refreshed interface for the Icom ID‑52A/E handheld radio, with more legible themes and improvements for everyday use."
       },
       "technologies": [
@@ -795,7 +795,7 @@
         }
       ],
       "development": {
-        "ru": "Исследование штатной прошивки отделено от сборки пользовательского выпуска. Инструменты на Python помогают собирать и проверять релизы, а веб-сборщик выполняет локальную обработку в браузере.",
+        "ru": "Исследование штатной прошивки методом реверс-инжениринга отделено от сборки пользовательского выпуска. Инструменты на Python помогают собирать и проверять релизы, а веб-сборщик выполняет локальную обработку в браузере.",
         "en": "Research on the stock firmware is separate from assembling a user release. Python tooling supports release preparation and validation, while the web builder processes files locally in the browser."
       },
       "status": {
@@ -1061,7 +1061,7 @@
       },
       {
         "label": {
-          "ru": "email",
+          "ru": "E-mail",
           "en": ""
         },
         "url": "mailto:grayhex@yandex.ru"
