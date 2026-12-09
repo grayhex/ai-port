@@ -74,8 +74,8 @@
       <a class="brand" href="#about" aria-label="К началу страницы" data-en-label="Back to the top"><img class="brand-icon" src="assets/favicon.png" width="32" height="32" alt=""></a>
       <nav class="nav" aria-label="Навигация" data-en-label="Navigation">
         <a href="#about" data-en="About">Обо мне</a>
-        <a href="#experience" data-experience-only data-en="Experience">Опыт</a>
-        <a href="#projects" data-en="Projects">Проекты</a>
+        <a href="#experience" data-experience-only data-section-title="experience" data-en="Experience">Опыт работы</a>
+        <a href="#projects" data-section-title="projects" data-en="Projects">Проекты</a>
         <a href="#contacts" data-en="Contact">Контакты</a>
       </nav>
       <div class="preferences" hidden>
@@ -124,7 +124,7 @@
           <span>grayhex@dev · ~/ai-port</span>
           <span class="terminal-mode">AI agent</span>
         </div>
-        <p class="sr-only" data-en="A scripted session shows a prompt, the agent's plan, code excerpts, checks and the run status.">Сценарий с запросом пользователя, планом агента, примерами кода, проверками и итогом.</p>
+        <p class="sr-only" data-en="Scripted dialogues show an underspecified request followed by professional AI development sessions.">Постановочный диалог с расплывчатым запросом сменяется примерами профессиональной разработки с ИИ.</p>
         <div class="terminal-log" aria-hidden="true"></div>
         <div class="terminal-footer"><span class="terminal-stage"></span></div>
       </aside>
@@ -132,19 +132,19 @@
     </section>
 
     <div id="portfolio-tabs" class="portfolio-tabs" role="tablist" aria-label="Разделы портфолио" data-en-label="Portfolio sections">
-      <button type="button" role="tab" id="tab-projects" aria-selected="true" aria-controls="projects" data-en="Projects">Проекты</button>
+      <button type="button" role="tab" id="tab-projects" aria-selected="true" aria-controls="projects" data-section-title="projects" data-en="Projects">Проекты</button>
       <span class="tab-divider" data-experience-only aria-hidden="true"></span>
-      <button type="button" role="tab" id="tab-experience" aria-selected="false" aria-controls="experience" tabindex="-1" data-experience-only data-en="Experience">Опыт работы</button>
+      <button type="button" role="tab" id="tab-experience" aria-selected="false" aria-controls="experience" tabindex="-1" data-experience-only data-section-title="experience" data-en="Experience">Опыт работы</button>
     </div>
     <section id="projects" class="showcase" role="tabpanel" aria-labelledby="tab-projects">
-      <h2 class="sr-only" id="projects-title" data-en="Projects">Проекты</h2>
+      <h2 class="sr-only" id="projects-title" data-section-title="projects" data-en="Projects">Проекты</h2>
       <div class="project-grid">
         <!-- project cards -->
       </div>
     </section>
     <section id="experience" class="resume-section" role="tabpanel" aria-labelledby="tab-experience" hidden>
       <div class="resume-heading">
-        <h2 class="sr-only" id="experience-title" data-en="Experience">Опыт работы</h2>
+        <h2 class="sr-only" id="experience-title" data-section-title="experience" data-en="Experience">Опыт работы</h2>
         <p id="experience-description" data-en="Technology delivery and team leadership across banking, systems integration, insurance and telecom.">Запуск ИТ-продуктов и управление командами в банках, системной интеграции, страховании и телекоме.</p>
       </div>
       <ol class="timeline"></ol>

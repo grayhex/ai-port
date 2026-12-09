@@ -38,6 +38,11 @@ button:disabled { opacity: .48; cursor: default; }
 .publish-actions, .row-controls { display: flex; flex-wrap: wrap; gap: 6px; }
 .project-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .project-toolbar .field { flex: 1 1 200px; }
+.project-order ol { display: grid; gap: 5px; padding-inline-start: 24px; margin-block: 9px 0; }
+.project-order li { padding: 3px 0; }
+.project-order .project-order-name { display: inline-block; max-width: calc(100% - 88px); overflow-wrap: anywhere; }
+.project-order .row-controls { display: inline-flex; vertical-align: middle; margin-inline-start: 8px; }
+.project-order .row-controls button { min-width: 33px; padding: 2px 6px; }
 .primary { background: #6a4bc3; border-color: #aa91ff; font-weight: 650; color: white; }
 .workspace {
   display: grid;

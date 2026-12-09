@@ -1,6 +1,11 @@
 from pathlib import Path
 from urllib.parse import urlsplit
 
+if __package__:
+    from .portfolio_content import ordered_projects, section_titles
+else:
+    from portfolio_content import ordered_projects, section_titles
+
 
 def text(value):
     if isinstance(value, str):
@@ -24,11 +29,12 @@ def links(items, schemes=("https",)):
 
 def write_exports(destination: Path, profile: dict, resume: str | None):
     intro = profile["intro"]
+    headings = section_titles(profile)
     output = ["# Sergey Cheptsov", "", "## Обо мне", "", text(intro.get("role")), "", text(intro.get("description"))]
     for item in intro.get("highlights", []):
         output.append(f'- {title(item["value"])} — {text(item["label"])}')
-    output.extend(["", "## Проекты"])
-    for project in profile["projects"].values():
+    output.extend(["", f'## {title(headings["projects"])}'])
+    for project in ordered_projects(profile).values():
         output.extend(["", f'### {title(project["name"])}', "", text(project.get("category")),
                        text(project.get("status", {}).get("label")), "", text(project.get("description")),
                        "", "#### Разработка", "", text(project.get("development")), ""])
@@ -40,7 +46,7 @@ def write_exports(destination: Path, profile: dict, resume: str | None):
                 output.append(f"- {label} — {value}")
         output.extend(links(project.get("links", [])))
     if profile.get("experience"):
-        output.extend(["", "## Опыт работы", "", text(intro.get("experienceDescription"))])
+        output.extend(["", f'## {title(headings["experience"])}', "", text(intro.get("experienceDescription"))])
         for job in profile["experience"]:
             output.extend(["", f'### {title(job["company"])}', "", text(job.get("role")),
                            text(job.get("period")), "", text(job.get("overview"))])

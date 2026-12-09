@@ -17,6 +17,7 @@ const bytesPerImage = 8 * 1024 * 1024;
 const acceptedFiles = 'image/png,image/jpeg,image/webp';
 let section = 'projects';
 let selectedProject;
+let projectOrderOpen = false;
 let state;
 let galleries = {};
 let galleryEdits = new Set();
@@ -91,7 +92,7 @@ function bilingual(obj, key, label, multiline = false) {
 function choice(label, value, options, update, editsContent = true) {
   const field = node('label', '', 'field');
   const select = node('select');
-  for (const [key, text] of Object.entries(options)) {
+  for (const [key, text] of options instanceof Map ? options : Object.entries(options)) {
     const option = node('option', text);
     option.value = key;
     select.append(option);
@@ -256,10 +257,45 @@ function galleryEditor(project, theme) {
   return panel;
 }
 
+function renderProjectOrder(order, names) {
+  const panel = node('details', '', 'panel project-order');
+  panel.open = projectOrderOpen;
+  panel.addEventListener('toggle', () => {
+    if (panel.isConnected) projectOrderOpen = panel.open;
+  });
+  const list = node('ol');
+  for (const [index, id] of order.entries()) {
+    const item = node('li');
+    const label = node('span', names.get(id), 'project-order-name');
+    const buttons = node('div', '', 'row-controls');
+    for (const [direction, arrow, verb] of [[-1, '↑', 'Поднять'], [1, '↓', 'Опустить']]) {
+      const target = index + direction;
+      const button = action(arrow, () => {
+        [order[index], order[target]] = [order[target], order[index]];
+        state.profile.projectOrder = order;
+        projectOrderOpen = true;
+        markChanged();
+        render();
+        const row = outlet.querySelectorAll('.project-order li')[target];
+        const next = row.querySelector(direction < 0 ? 'button:first-child' : 'button:last-child');
+        (next.disabled ? row.querySelector('button:not(:disabled)') : next)?.focus();
+      });
+      button.disabled = target < 0 || target >= order.length;
+      button.setAttribute('aria-label', `${verb} ${names.get(id)}`);
+      buttons.append(button);
+    }
+    item.append(label, buttons);
+    list.append(item);
+  }
+  panel.append(node('summary', 'Порядок карточек'), list);
+  return panel;
+}
+
 function projectFields(container) {
   const projects = state.profile.projects;
-  const names = Object.fromEntries(Object.entries(projects).map(([id, project]) => [id,
-    typeof project.name === 'string' ? project.name : project.name.ru || project.name.en || 'Новый проект']));
+  const order = [...new Set([...(state.profile.projectOrder ?? []), ...Object.keys(projects)])];
+  const names = new Map(order.map((id) => [id,
+    typeof projects[id].name === 'string' ? projects[id].name : projects[id].name.ru || projects[id].name.en || 'Новый проект']));
   const toolbar = node('div', '', 'project-toolbar');
   if (selectedProject) {
     toolbar.append(choice('Карточка', selectedProject, names, (key) => {
@@ -279,12 +315,20 @@ function projectFields(container) {
     outlet.querySelector('.translated input').focus();
   }, 'primary'));
   container.append(toolbar);
+  if (order.length > 1) container.append(renderProjectOrder(order, names));
   const project = projects[selectedProject];
   if (!project) return;
   const main = node('section', '', 'panel');
   const name = bilingual(project, 'name', 'Название');
   name.addEventListener('input', () => {
-    toolbar.querySelector('option:checked').textContent = project.name.ru || project.name.en || 'Новый проект';
+    const label = project.name.ru || project.name.en || 'Новый проект';
+    toolbar.querySelector('option:checked').textContent = label;
+    const row = container.querySelectorAll('.project-order li')[order.indexOf(selectedProject)];
+    if (row) {
+      row.querySelector('.project-order-name').textContent = label;
+      row.querySelector('button:first-child').setAttribute('aria-label', `Поднять ${label}`);
+      row.querySelector('button:last-child').setAttribute('aria-label', `Опустить ${label}`);
+    }
   });
   main.append(node('h3', 'Карточка'), name,
     bilingual(project, 'category', 'Категория'),
@@ -310,6 +354,7 @@ function projectFields(container) {
     container.append(action('Убрать черновик проекта', () => {
       delete projects[selectedProject];
       delete galleries[selectedProject];
+      if (state.profile.projectOrder) state.profile.projectOrder = state.profile.projectOrder.filter((id) => id !== selectedProject);
       for (const theme of ['dark', 'light']) galleryEdits.delete(`${selectedProject}/${theme}`);
       selectedProject = Object.keys(projects).at(-1);
       markChanged();
@@ -447,6 +492,12 @@ function settingsFields(container) {
       (value) => update('defaultTheme', value)),
     node('p', 'Тема применяется при первом посещении. Выбор посетителя сохраняется.', 'muted'),
   );
+  const titles = {...settings.sectionTitles};
+  for (const [key, label] of [['projects', 'Название блока «Проекты»'], ['experience', 'Название блока «Опыт работы»']]) {
+    const field = bilingual(titles, key, label);
+    field.addEventListener('input', () => update('sectionTitles', titles));
+    panel.append(field);
+  }
   for (const [key, name] of [
     ['englishEnabled', 'Показывать английскую версию'],
     ['showExperience', 'Показывать опыт работы и показатели под шапкой'],

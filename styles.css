@@ -121,10 +121,12 @@ a { color: inherit; text-decoration: none; }
 }
 
 .nav a {
+  min-width: 0;
   color: var(--muted);
   padding: 10px 11px;
   font-size: .84rem;
   font-weight: 550;
+  overflow-wrap: anywhere;
 }
 
 .nav a:hover, .site-footer a:hover { color: var(--accent); }
@@ -315,6 +317,7 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding: 11px 15px;
   border-bottom: 1px solid;
   border-image: linear-gradient(90deg, transparent, var(--border) 16%, var(--border) 84%, transparent) 1;
@@ -322,12 +325,13 @@ h1 {
   color: var(--muted);
 }
 
-.window-dots { display: flex; gap: 5px; width: 36px; }
+.window-dots { display: flex; flex: 0 0 36px; gap: 5px; }
 .window-dots i { width: 7px; height: 7px; border-radius: 50%; background: #e587a7; }
 .window-dots i:nth-child(2) { background: #e4b987; }
 .window-dots i:nth-child(3) { background: #81bea1; }
-.terminal-mode { color: var(--accent); font-size: .69rem; }
+.terminal-mode { color: var(--accent); font-size: .69rem; text-align: right; }
 .terminal-log {
+  position: relative;
   height: 15rem;
   padding: 15px 18px;
   overflow: hidden;
@@ -338,11 +342,12 @@ h1 {
   font: .77rem/1.45 var(--mono);
   color: var(--muted);
 }
-.terminal-log:has(p:nth-child(7)) { justify-content: end; }
-.terminal-log p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.terminal-log p { flex: 0 0 auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 .terminal-log p span:first-child { display: inline-block; width: 1.55em; color: var(--accent); }
 .terminal-log .prompt-output { color: var(--text); font-weight: 650; }
 .terminal-log .verify-output { color: var(--keyword); }
+.terminal-log .plan-output { color: var(--text); font-weight: 600; }
+.terminal-log .tool-output { color: var(--string); }
 .terminal-log .code-output {
   margin-left: -5px;
   padding: 2px 5px;
@@ -388,7 +393,42 @@ h1 {
   margin-right: 8px;
   background: var(--string);
 }
-.terminal[data-limited="true"] .terminal-stage::before { background: var(--keyword); }
+.terminal[data-phase="limit"] .terminal-stage::before,
+.terminal[data-phase="halt"] .terminal-stage::before,
+.terminal[data-phase="break"] .terminal-stage::before { background: var(--keyword); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .terminal[data-phase="break"] .terminal-log p {
+    --shard-x: -24px;
+    --shard-tilt: -2deg;
+    --shard-delay: 0ms;
+    animation: terminal-shard 680ms ease-in var(--shard-delay) both;
+  }
+  .terminal[data-phase="break"] .terminal-log p:nth-child(even) { --shard-x: 29px; --shard-tilt: 2deg; }
+  .terminal[data-phase="break"] .terminal-log p:nth-child(2) { --shard-delay: 45ms; }
+  .terminal[data-phase="break"] .terminal-log p:nth-child(3) { --shard-delay: 90ms; }
+  .terminal[data-phase="break"] .terminal-log p:nth-child(4) { --shard-delay: 135ms; }
+  .terminal[data-phase="break"] .terminal-log p:nth-child(5) { --shard-delay: 180ms; }
+  .terminal[data-phase="break"] .terminal-log::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    pointer-events: none;
+    animation: terminal-tear 860ms ease-out both;
+  }
+}
+@keyframes terminal-shard {
+  0% { opacity: 1; transform: none; clip-path: inset(0); }
+  35% { opacity: .8; transform: translateX(calc(var(--shard-x) * .28)); clip-path: inset(5% 0 18%); }
+  100% { opacity: 0; transform: translate(var(--shard-x), 19px) rotate(var(--shard-tilt)); clip-path: inset(35% 12%); }
+}
+@keyframes terminal-tear {
+  0% { opacity: 0; top: 8%; }
+  35% { opacity: .65; }
+  100% { opacity: 0; top: 90%; }
+}
 
 .profile-highlights {
   grid-column: 1 / -1;
@@ -455,6 +495,8 @@ h1 {
   margin-bottom: 20px;
 }
 .portfolio-tabs button {
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 0;
   border: 0;
@@ -462,6 +504,7 @@ h1 {
   color: var(--muted);
   font: 690 clamp(1.31rem, 3vw, 2.03rem)/1.15 var(--sans);
   letter-spacing: -.05em;
+  overflow-wrap: anywhere;
 }
 .portfolio-tabs button:hover, .portfolio-tabs button[aria-selected="true"] { color: var(--text); }
 .tab-divider { width: 1px; height: 1.25rem; background: var(--strong-border); }

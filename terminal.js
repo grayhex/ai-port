@@ -2,10 +2,11 @@
   const terminal = document.querySelector('.terminal');
   const log = terminal.querySelector('.terminal-log');
   const stage = terminal.querySelector('.terminal-stage');
+  const mode = terminal.querySelector('.terminal-mode');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const row = (at, kind, ru, en = ru) => ({at, kind, ru, en});
 
-  const sessions = [
+  const classicSessions = [
     [
       row(0, 'prompt', 'Сделай приложение для велопокатушек. Нужны карточка маршрута и кнопка «Еду».', 'Build a group cycling app with a route card and an RSVP button.'),
       row(7, 'agent', 'Начну со сценария гостя. Маршрут должен открываться без входа.', 'I’ll start with the guest flow. Anyone should be able to open a route.'),
@@ -120,61 +121,198 @@
     ],
   ];
 
-  const sessionKey = 'grayhex-agent-session';
-  let selected = 0;
-  try {
-    const saved = Number(localStorage.getItem(sessionKey));
-    selected = Number.isInteger(saved) && saved >= 0 ? saved % sessions.length : 0;
-  } catch {
-    selected = Math.floor(Math.random() * sessions.length);
-  }
+  const intake = {
+    id: 'intake', mode: ['Быстрый старт', 'Quick start'], length: 10, duration: 10_000, pause: 0, breakAt: 8_900,
+    rows: [
+      row(0, 'prompt', 'Сделай сервис как у конкурентов. Добавь ИИ и сразу в прод.', 'Build something like our competitors. Add AI and ship it straight to production.'),
+      row(2.4, 'agent', 'Какой сценарий главный? Как поймём, что всё работает?', 'What is the main workflow? How will we know it works?'),
+      row(4.5, 'prompt', 'Реши сам. Тесты потом.', 'Decide for me. Tests can wait.'),
+      row(6, 'code', 'scope = undefined  // acceptance = undefined'),
+      row(7, 'halt', 'Релиз остановлен. Нечем подтвердить результат.', 'Release stopped. There is no way to verify the result.'),
+    ],
+  };
 
-  const scriptedLength = 180;
-  const sessionDuration = 112_000;
+  const professionalSessions = [
+    {
+      id: 'architecture', mode: ['Архитектура', 'Architecture'],
+      rows: [
+        row(0, 'prompt', 'Спроектируй бронирование мест. Повтор запроса безопасен. Последнее место нельзя продать дважды.', 'Design seat reservations. Retries must be safe and the last seat cannot be sold twice.'),
+        row(3.8, 'plan', 'Сначала контракты и гонки. Цель для POST /reservations — p95 ниже 200 мс на стенде.', 'Start with contracts and concurrency. The target for POST /reservations is p95 below 200 ms on staging.'),
+        row(7.5, 'agent', 'ADR-001. Одно приложение и PostgreSQL. Нотификации выносим в воркер через outbox.', 'ADR-001. One application and PostgreSQL. Notifications go to a worker via an outbox.'),
+        row(11, 'code', 'POST /reservations · Idempotency-Key · 201 | 409'),
+        row(14, 'code', 'UPDATE slots SET free = free - 1 WHERE id = $1 AND free > 0 RETURNING id;'),
+        row(18, 'agent', 'Ключ повтора привязан к пользователю. Место, результат запроса и outbox пишутся одной транзакцией.', 'Scope the retry key to the user. Commit the seat, saved response and outbox event together.'),
+        row(22, 'check', 'contract tests · retry returns the saved response'),
+        row(26, 'check', 'race test · 100 clients / 1 seat → 1 success, 99 conflicts'),
+        row(30, 'prompt', 'А если доставка уведомления упадёт после записи брони?', 'What if notification delivery fails after the booking commits?'),
+        row(34, 'agent', 'Бронь уже сохранена. Воркер повторит доставку. Получатель убирает дубли по event_id.', 'The reservation is already committed. The worker retries delivery and the consumer deduplicates by event_id.'),
+        row(39, 'check', 'staging · p95 164 ms · retry and worker restart passed'),
+        row(44, 'deploy', 'ADR-001 → review · reservation API ready on staging'),
+      ],
+    },
+    {
+      id: 'ci-cd', mode: ['CI/CD', 'CI/CD'],
+      rows: [
+        row(0, 'prompt', 'Собери CI/CD для API. В прод только тот образ, который прошёл тесты. Покажи откат.', 'Build CI/CD for the API. Production must get the tested image. Show a rollback.'),
+        row(4, 'plan', 'PR проверяет типы, тесты и контракт API. После merge собираем один образ и сохраняем digest.', 'PR checks cover types, tests and API contracts. After merge, build one image and record its digest.'),
+        row(8, 'code', 'image: registry.example/api@sha256:4e2f…'),
+        row(11, 'code', 'jobs: [verify, build, staging-smoke, canary, promote]'),
+        row(14, 'agent', 'Доступ к деплою через OIDC. На staging проверяем именно тот digest, который уйдёт в production.', 'Deploy with OIDC. Staging verifies the exact digest that will be promoted to production.'),
+        row(18, 'check', 'PASS · unit, contract, integration · staging smoke 9/9'),
+        row(22, 'deploy', 'canary · staging drill · 5% traffic to candidate'),
+        row(26, 'check', 'gate · candidate 5xx 1.4% > 0.5% · promotion blocked'),
+        row(30, 'agent', 'Возвращаю трафик на предыдущий digest. Ошибка в таймауте клиента, правка отдельным PR.', 'Restore traffic to the previous digest. The client timeout needs a separate PR.'),
+        row(34, 'deploy', 'rollback complete · previous digest at 100%'),
+        row(38, 'check', 'recovery · 5xx 0.1% · smoke 9/9 · alert cleared'),
+        row(44, 'agent', 'Откат проверен на стенде. Согласование production остаётся отдельным шагом.', 'Rollback verified on staging. Production still requires a separate approval.'),
+      ],
+    },
+    {
+      id: 'mcp', mode: ['MCP · Контракты', 'MCP · Contracts'],
+      rows: [
+        row(0, 'prompt', 'Подключи MCP к документации SDK и GitHub Issues. Проверь замену deprecated-метода.', 'Connect MCP to the SDK docs and GitHub Issues. Verify the replacement for a deprecated method.'),
+        row(4, 'plan', 'Сначала сверю версию из lockfile. Документацию и задачи читаю, изменений в GitHub не вношу.', 'Check the version in the lockfile first. Read the docs and issues without modifying GitHub.'),
+        row(8, 'check', 'lockfile · sdk = 4.2.1'),
+        row(11, 'mcp', 'docs.search · sdk@4.2 · query: paginated list'),
+        row(14, 'mcp', 'github.issue_read · sdk/repository#184 · read-only'),
+        row(18, 'agent', 'В гайде для 4.2 используется курсор. Комментарий в задаче относится к 3.x, поэтому беру контракт из гайда.', 'The 4.2 guide uses a cursor. The issue comment refers to 3.x, so I’ll follow the guide for the installed version.'),
+        row(23, 'code', 'const page = await client.items.list({ cursor, limit: 50 });'),
+        row(27, 'prompt', 'Что будет со старым импортом на пустой странице?', 'What happens to the legacy import on an empty page?'),
+        row(31, 'agent', 'Обновлю адаптер и проверю пустую страницу отдельно от страницы с продолжением.', 'Update the adapter and test an empty page separately from one with a continuation cursor.'),
+        row(35, 'check', 'fixtures · empty page / next cursor / end of list · 12/12'),
+        row(39, 'check', 'MCP transcript · references recorded in PR · no remote writes'),
+        row(44, 'deploy', 'PR ready · pinned SDK version · reproducible checks'),
+      ],
+    },
+    {
+      id: 'agents', mode: ['Команда агентов', 'Agent team'],
+      rows: [
+        row(0, 'prompt', 'Добавь выгрузку аудита в CSV. Распредели работу. Сохрани текущие права и формат времени UTC.', 'Add CSV audit exports. Split the work. Preserve existing permissions and UTC timestamps.'),
+        row(4, 'plan', 'Контракт фиксирую заранее. Берём общий фильтр audit:read. Потоковый ответ и стабильный порядок полей.', 'Define the contract first. Reuse the audit:read filter. Stream the response with a stable column order.'),
+        row(8, 'delegate', 'API agent → worktree api-export · endpoint + stream'),
+        row(11, 'delegate', 'Test agent → worktree export-tests · fixtures + role matrix'),
+        row(14, 'delegate', 'Reviewer → read-only · contract + memory budget'),
+        row(18, 'agent', 'API и тесты меняют разные файлы. Интеграцию и разрешение замечаний держу на себе.', 'API and test agents edit separate files. I’ll integrate the patches and resolve review findings.'),
+        row(22, 'code', 'Content-Type: text/csv; charset=utf-8'),
+        row(26, 'delegate', 'Reviewer · quoted fields break on multiline text → add fixture'),
+        row(30, 'agent', 'Сохраняю общий сериализатор CSV. Добавляю случай с кавычками, запятой и переносом строки.', 'Keep the shared CSV serializer. Add a case with quotes, a comma and a newline.'),
+        row(34, 'check', 'permission matrix · read only / forbidden / empty result'),
+        row(39, 'check', '100,000 rows · streamed · peak memory 24 MB · 17/17'),
+        row(44, 'deploy', 'Merged agent patches → one reviewed PR'),
+      ],
+    },
+    {
+      id: 'migration', mode: ['Миграция данных', 'Data migration'],
+      rows: [
+        row(0, 'prompt', 'Перенеси адрес доставки в отдельную таблицу. Старые клиенты должны работать во время миграции.', 'Move shipping addresses to their own table. Legacy clients must keep working during migration.'),
+        row(4, 'plan', 'Expand → backfill → switch → contract. Удаление старых полей в отдельном релизе.', 'Expand, backfill, switch, then contract. Removing old fields is a separate release.'),
+        row(8, 'code', 'addresses(order_id UNIQUE, line1, city, updated_at)'),
+        row(11, 'agent', 'Сначала пишем в обе схемы одной транзакцией. Затем переносим исторические записи небольшими батчами.', 'Write to both schemas in one transaction first. Then backfill historical records in small batches.'),
+        row(15, 'code', 'backfill({ afterId: checkpoint, batchSize: 500 });'),
+        row(18, 'check', 'backfill · resumed after restart · newer writes preserved'),
+        row(22, 'check', 'shadow reads · 50,000 comparisons · 0 mismatches'),
+        row(26, 'prompt', 'Сможем переключать клиентов постепенно?', 'Can we switch clients gradually?'),
+        row(30, 'agent', 'Да. Флаг меняет только чтение. Откат — вернуть старый источник, обе схемы пока обновляются.', 'Yes. The flag only switches reads. To roll back, restore the old read path while both schemas still receive updates.'),
+        row(35, 'deploy', 'staging · new reads 10% → 50% → 100%'),
+        row(39, 'check', 'old client contract · PASS · rollback drill · PASS'),
+        row(44, 'agent', 'Контракт не ломается. Удаление старых полей — после окна наблюдения.', 'The contract is compatible. Drop the old fields only after the observation window.'),
+      ],
+    },
+    {
+      id: 'evaluations', mode: ['Оценка ИИ', 'AI evaluation'],
+      rows: [
+        row(0, 'prompt', 'Спроектируй помощника поддержки. Ответы со ссылками на базу знаний. Если ответа нет — передавай оператору.', 'Design a support assistant. Cite the knowledge base and hand off to a human when no answer is supported.'),
+        row(4, 'plan', 'Фиксирую набор проверок. Отдельно меряем точность ссылок, передачу оператору и задержку.', 'Pin the evaluation set. Measure citation accuracy, human handoff and latency separately.'),
+        row(8, 'agent', 'Поиск ограничиваем документами, доступными пользователю. Без подходящего источника отправляем на ручную проверку.', 'Search only documents the user can access. If no suitable source exists, route to manual review.'),
+        row(12, 'code', 'retrieve(query, { workspaceId, topK: 5 });'),
+        row(15, 'code', 'if (!verifiedCitation(answer, sources)) return handoff();'),
+        row(19, 'check', 'baseline · citations 89% · expected ≥ 95% · gate failed'),
+        row(23, 'delegate', 'Eval agent · inspect failed fixtures · redact ticket text'),
+        row(27, 'agent', 'Часть ответов ссылалась на устаревшие инструкции. Отфильтрую архив и повторю тот же набор.', 'Some answers cited archived instructions. Filter out archived docs and rerun the same evaluation set.'),
+        row(32, 'check', 'eval v4 · citations 97% · handoff 96% · p95 1.1 s'),
+        row(36, 'prompt', 'Запустим пилот на небольшой группе?', 'Can we pilot with a small group?'),
+        row(40, 'deploy', 'Pilot · opt-in queue · versioned prompts and eval report'),
+        row(44, 'agent', 'На пилоте измеряем долю ручных проверок. Перед расширением сверяем ошибки по типам обращений.', 'Track the manual-review rate in the pilot. Review failures by ticket type before expanding.'),
+      ],
+    },
+  ];
+
+  const classic = {id: 'classic', mode: ['Быстрый прототип', 'Quick prototype'], length: 180, duration: 42_000};
+  const playlist = [intake, ...professionalSessions.slice(0, 3), classic, ...professionalSessions.slice(3), classic];
+  const sessionKey = 'grayhex-agent-session';
   const cooldown = 15_000;
-  const cycleDuration = sessionDuration + cooldown;
-  const limitRow = row(scriptedLength, 'limit',
-    'Достигнут лимит токенов в 5-часовом окне подписки. Новый сеанс через 15 секунд.',
-    'Token limit reached for the 5-hour subscription window. A new session starts in 15 seconds.');
+  const limit = row(0, 'limit',
+    'Лимит токенов в 5-часовом окне подписки. Новый сеанс через 15 секунд.',
+    'Token limit for the 5-hour subscription window. A new session starts in 15 seconds.');
   const kinds = {
     prompt: ['›', 'prompt-output'],
     agent: ['·', 'agent-output'],
+    plan: ['◇', 'plan-output'],
     code: ['+', 'code-output'],
     check: ['$', 'verify-output'],
     deploy: ['↳', 'verify-output'],
+    mcp: ['⌘', 'tool-output'],
+    delegate: ['⇢', 'tool-output'],
+    halt: ['!', 'limit-output'],
     limit: ['!', 'limit-output'],
   };
+  const phases = {
+    prompt: ['Запрос пользователя', 'User request'],
+    agent: ['Работа над задачей', 'Working on the task'],
+    plan: ['План и критерии приёмки', 'Plan and acceptance criteria'],
+    code: ['Реализация', 'Implementation'],
+    check: ['Проверка результата', 'Verifying the result'],
+    deploy: ['Результат и выпуск', 'Delivery and release'],
+    mcp: ['Контекст через MCP', 'Context via MCP'],
+    delegate: ['Координация агентов', 'Coordinating agents'],
+    halt: ['Релиз остановлен', 'Release stopped'],
+    limit: ['Ожидание следующей сессии', 'Waiting for the next session'],
+  };
+  let classicIndex = 0;
+  try {
+    const saved = Number(localStorage.getItem(sessionKey));
+    if (Number.isInteger(saved) && saved >= 0) classicIndex = saved % classicSessions.length;
+  } catch {
+    // The rotation also works without storage.
+  }
+  let index = 0;
   let start = performance.now();
-  let transcript;
+  let hiddenAt = document.hidden ? start : null;
+  let session = intake;
   let displayed = '';
 
-  function prepareSession() {
-    transcript = [...sessions[selected], limitRow];
-    displayed = '';
-    try {
-      localStorage.setItem(sessionKey, String((selected + 1) % sessions.length));
-    } catch {
-      // Rotation within the current page does not depend on storage.
+  function advance() {
+    start += session.duration + session.pause;
+    index = (index + 1) % playlist.length;
+    const next = playlist[index];
+    session = {length: 48, duration: 48_000, pause: next === intake ? 0 : cooldown, ...next};
+    if (next === classic) {
+      session.rows = classicSessions[classicIndex];
+      classicIndex = (classicIndex + 1) % classicSessions.length;
+      try {
+        localStorage.setItem(sessionKey, String(classicIndex));
+      } catch {
+        // Rotation within the current page does not depend on storage.
+      }
     }
+    displayed = '';
   }
 
   function update() {
     const english = document.documentElement.lang === 'en';
     const lang = english ? 'en' : 'ru';
-    const now = performance.now();
-    const cycles = Math.floor((now - start) / cycleDuration);
-    if (cycles > 0) {
-      selected = (selected + cycles) % sessions.length;
-      start += cycles * cycleDuration;
-      prepareSession();
-    }
-    const elapsed = Math.min((now - start) * scriptedLength / sessionDuration, scriptedLength);
-    const limited = elapsed >= scriptedLength;
-    const visible = transcript.filter((entry) => entry.at <= elapsed).slice(-7);
+    const now = hiddenAt ?? performance.now();
+    while (now - start >= session.duration + session.pause) advance();
+    const elapsed = (now - start) * session.length / session.duration;
+    const breaking = session.breakAt !== undefined && now - start >= session.breakAt;
+    const limited = session.pause > 0 && elapsed >= session.length;
+    const entries = session.rows.filter((entry) => entry.at <= elapsed);
+    if (limited) entries.push(limit);
+    const visible = entries.slice(-7);
     const last = visible.at(-1);
     const typing = last.kind === 'prompt' && !reducedMotion.matches;
     const characters = typing ? Math.min(last[lang].length, 1 + Math.floor((elapsed - last.at) * 31)) : last[lang].length;
-    const state = [lang, last.at, characters].join(':');
+    const state = [lang, entries.length, characters].join(':');
     if (displayed !== state) {
       displayed = state;
       log.replaceChildren(...visible.map((entry) => {
@@ -192,17 +330,29 @@
         }
         return line;
       }));
+      log.scrollTop = log.scrollHeight;
     }
 
-    const phase = limited ? (english ? 'Waiting for the next session' : 'Ожидание следующей сессии')
-      : elapsed >= 135 ? (english ? 'Preview and release' : 'Превью и публикация')
-        : elapsed >= 55 ? (english ? 'Checking changes' : 'Проверка изменений')
-          : (english ? 'Working on the prompt' : 'Работа над запросом');
+    const languageIndex = english ? 1 : 0;
+    const title = session.mode[languageIndex];
+    const phase = breaking ? (english ? 'Switching to a scoped brief' : 'Переход к чёткому ТЗ') : phases[last.kind][languageIndex];
+    if (mode.textContent !== title) mode.textContent = title;
     if (stage.textContent !== phase) stage.textContent = phase;
+    if (terminal.dataset.session !== session.id) terminal.dataset.session = session.id;
+    if (terminal.dataset.phase !== (breaking ? 'break' : last.kind)) terminal.dataset.phase = breaking ? 'break' : last.kind;
     if (terminal.dataset.limited !== String(limited)) terminal.dataset.limited = String(limited);
   }
 
-  prepareSession();
+  document.addEventListener('visibilitychange', () => {
+    const now = performance.now();
+    if (document.hidden) {
+      hiddenAt ??= now;
+    } else if (hiddenAt !== null) {
+      start += now - hiddenAt;
+      hiddenAt = null;
+      update();
+    }
+  });
   setInterval(update, 80);
   new MutationObserver(update).observe(document.documentElement, {attributeFilter: ['lang']});
   update();

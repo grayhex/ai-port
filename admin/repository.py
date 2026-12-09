@@ -111,6 +111,10 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits, 
         raise InvalidEdit("Выберите светлую или тёмную тему.")
     if any(type(settings[key]) is not bool for key in ("englishEnabled", "showExperience")):
         raise InvalidEdit("Проверьте переключатели в настройках сайта.")
+    titles = record(settings["sectionTitles"], "Названия разделов")
+    for key in SITE_DEFAULTS["sectionTitles"]:
+        value = record(titles.get(key, {}), "Название раздела")
+        bilingual(value, "Название раздела", max_length=48)
     intro = record(profile.get("intro"), "Обо мне")
     photo = intro.get("photo")
     if photo and (not isinstance(photo, str) or photo not in existing_portraits):
@@ -132,6 +136,9 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits, 
     projects = record(profile.get("projects"), "Проекты")
     if not project_keys.issubset(projects):
         raise InvalidEdit("В редакторе отсутствуют опубликованные проекты. Обновите данные из GitHub.")
+    order = array(profile.get("projectOrder", []), "Порядок карточек", len(projects))
+    if any(not isinstance(key, str) or key not in projects for key in order) or len(set(order)) != len(order):
+        raise InvalidEdit("Порядок карточек содержит повторяющиеся или неизвестные проекты.")
     for key, project in projects.items():
         if key not in project_keys and (len(key) > 64 or not PROJECT_ID.fullmatch(key)):
             raise InvalidEdit("Недопустимый идентификатор нового проекта.")

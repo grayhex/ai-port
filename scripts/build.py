@@ -1,6 +1,7 @@
 from html import escape
 import json
 from pathlib import Path
+import re
 import shutil
 from string import Template
 import sys
@@ -8,14 +9,17 @@ from urllib.parse import quote, urlsplit
 
 if __package__:
     from .markdown_export import text, write_exports
+    from .portfolio_content import SECTION_TITLES, ordered_projects, section_titles
 else:
     from markdown_export import text, write_exports
+    from portfolio_content import SECTION_TITLES, ordered_projects, section_titles
 
 
 ROOT = Path(__file__).resolve().parent.parent
 THEMES = ("dark", "light")
 IMAGE_EXTENSIONS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
-SITE_DEFAULTS = {"defaultTheme": "dark", "englishEnabled": True, "showExperience": True}
+SITE_DEFAULTS = {"defaultTheme": "dark", "englishEnabled": True, "showExperience": True,
+                 "sectionTitles": SECTION_TITLES}
 
 
 def order_gallery(paths: list[str], preferred: list[str]) -> list[str]:
@@ -91,7 +95,7 @@ def build(destination: Path) -> None:
     manifest = {}
     cards = []
     template = Template((ROOT / "scripts/project-card.html").read_text(encoding="utf-8"))
-    for project, details in profile["projects"].items():
+    for project, details in ordered_projects(profile).items():
         manifest[project] = {}
         order = details.get("galleryOrder", {})
         for theme in THEMES:
@@ -110,6 +114,13 @@ def build(destination: Path) -> None:
     )
     if default_theme == "light":
         html = html.replace('<meta name="theme-color" content="#0a0b12">', '<meta name="theme-color" content="#f7f7fd">')
+    titles = section_titles(profile)
+
+    def replace_section_title(match):
+        section = match[1]
+        return f'data-section-title="{section}" data-en="{escape(titles[section]["en"])}">{escape(titles[section]["ru"])}'
+
+    html = re.sub(r'data-section-title="(projects|experience)" data-en="[^"]*">[^<]*', replace_section_title, html)
     html = html.replace("        <!-- project cards -->\n", "".join(cards), 1)
     (destination / "index.html").write_text(html, encoding="utf-8")
     (destination / "content/screenshots.json").write_text(
