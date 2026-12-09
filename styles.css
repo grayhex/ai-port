@@ -213,11 +213,8 @@ a { color: inherit; text-decoration: none; }
   display: block;
   width: 100%;
   height: auto;
-  max-height: 100%;
   object-fit: contain;
-  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent),
-    linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent);
-  mask-composite: intersect;
+  mask-image: linear-gradient(to right, transparent, #000 min(10%, 16px), #000 max(90%, calc(100% - 16px)), transparent);
 }
 .hero-heading, .hero-details { grid-column: 2; min-width: 0; }
 
@@ -814,7 +811,8 @@ body:has(.gallery[open]) { overflow: hidden; }
   .nav { display: none; }
   .hero { grid-template-columns: 1fr; gap: 17px; padding-block: 30px 26px; }
   .hero-copy { grid-template-columns: clamp(68px, 18vw, 100px) minmax(0, 1fr); row-gap: 9px; align-items: center; }
-  .hero-portrait { grid-row: 1; min-height: 0; height: auto; aspect-ratio: 1; }
+  .hero-portrait { grid-row: 1; min-height: 0; height: auto; }
+  .hero-portrait:not(:has(img:not([hidden]))) { aspect-ratio: 1; }
   .hero-details { grid-column: 1 / -1; }
   .hero-heading h1 { font-size: clamp(2rem, 7.3vw, 3.07rem); }
   .terminal-log { padding: 12px; height: 11.2rem; font-size: .72rem; }
