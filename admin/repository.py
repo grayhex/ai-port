@@ -12,6 +12,7 @@ from threading import Lock
 from urllib.parse import urlsplit
 
 from scripts.build import IMAGE_EXTENSIONS, SITE_DEFAULTS, THEMES, order_gallery
+from scripts.portfolio_content import DEFAULT_PROFILE_NAME
 
 
 PROFILE = "content/portfolio.json"
@@ -116,6 +117,7 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits, 
         value = record(titles.get(key, {}), "Название раздела")
         bilingual(value, "Название раздела", max_length=48)
     intro = record(profile.get("intro"), "Обо мне")
+    bilingual(record(intro.get("name", {}), "Имя и фамилия"), "Имя и фамилия", max_length=80)
     photo = intro.get("photo")
     if photo and (not isinstance(photo, str) or photo not in existing_portraits):
         raise InvalidEdit("Загрузите новое фото или уберите текущее.")
@@ -238,6 +240,7 @@ class Repository:
         with self.lock:
             revision = self.pull_tip()
             profile = self.read_profile(revision)
+            profile["intro"].setdefault("name", DEFAULT_PROFILE_NAME.copy())
             galleries = {
                 project: {
                     theme: self.gallery(revision, project, theme, data.get("galleryOrder", {}).get(theme, []))

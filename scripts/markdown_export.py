@@ -2,9 +2,9 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 if __package__:
-    from .portfolio_content import ordered_projects, section_titles
+    from .portfolio_content import ordered_projects, profile_names, section_titles
 else:
-    from portfolio_content import ordered_projects, section_titles
+    from portfolio_content import ordered_projects, profile_names, section_titles
 
 
 def text(value):
@@ -30,7 +30,8 @@ def links(items, schemes=("https",)):
 def write_exports(destination: Path, profile: dict, resume: str | None):
     intro = profile["intro"]
     headings = section_titles(profile)
-    output = ["# Sergey Cheptsov", "", "## Обо мне", "", text(intro.get("role")), "", text(intro.get("description"))]
+    name = title(profile_names(profile))
+    output = [f"# {name}", "", "## Обо мне", "", text(intro.get("role")), "", text(intro.get("description"))]
     for item in intro.get("highlights", []):
         output.append(f'- {title(item["value"])} — {text(item["label"])}')
     output.extend(["", f'## {title(headings["projects"])}'])
@@ -66,7 +67,7 @@ def write_exports(destination: Path, profile: dict, resume: str | None):
     contacts = profile.get("contacts", {})
     output.extend(["", "## Контакты", "", text(contacts.get("description")),
                    *links(contacts.get("links", []), ("https", "mailto", "tel"))])
-    resources = ["# Sergey Cheptsov", "", "> Портфолио и открытые контактные данные.", "",
+    resources = [f"# {name}", "", "> Портфолио и открытые контактные данные.", "",
                  "## Материалы", "", "- [Содержимое сайта в Markdown](https://scheptsov.ru/portfolio.md)"]
     if resume:
         (destination / "resume.md").write_text(resume, encoding="utf-8")

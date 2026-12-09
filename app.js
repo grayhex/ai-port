@@ -14,6 +14,8 @@ const timeline = document.querySelector('.timeline');
 const highlights = document.querySelector('.profile-highlights');
 const contactLinks = document.querySelector('.contact-links');
 const portrait = document.querySelector('#profile-portrait');
+const heroTitle = document.querySelector('#hero-title');
+const portraitInitials = document.querySelector('.portrait-initials');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 portrait.addEventListener('load', () => { portrait.hidden = false; });
@@ -117,8 +119,11 @@ function setLanguage(next) {
   if (!englishEnabled) next = 'ru';
   language = next;
   root.lang = next;
-  document.title = next === 'ru' ? 'Sergey Cheptsov — Портфолио' : 'Sergey Cheptsov — Portfolio';
   for (const {node, ...text} of translations) node.textContent = text[next];
+  const name = heroTitle.textContent;
+  document.title = name + (next === 'ru' ? ' — Портфолио' : ' — Portfolio');
+  portrait.alt = name;
+  portraitInitials.textContent = name.split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase();
   for (const {node, ...text} of labels) node.setAttribute('aria-label', text[next]);
   for (const button of languages) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === next));
@@ -353,7 +358,9 @@ function renderExperience(experience) {
     }
 
     const description = element('div', '', 'timeline-content');
-    description.append(element('h3', localText(job.role)), element('p', localText(job.overview)));
+    const position = element('div', '', 'timeline-position');
+    position.append(element('h3', localText(job.role)), element('p', localText(job.overview)));
+    description.append(position);
     if (job.milestones?.length) {
       const details = document.createElement('details');
       details.open = expanded[index] ?? true;

@@ -234,6 +234,7 @@ h1 {
   line-height: 1.05;
   font-weight: 750;
   margin-block: 0 11px;
+  overflow-wrap: anywhere;
 }
 
 .hero-subtitle { font-size: clamp(1.05rem, 1.55vw, 1.4rem); font-weight: 590; letter-spacing: -.025em; }
@@ -488,12 +489,14 @@ h1 {
 }
 
 .portfolio-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
   align-items: center;
-  flex-wrap: wrap;
   gap: clamp(9px, 1.5vw, 19px);
   margin-bottom: 20px;
 }
+[data-show-experience="false"] .portfolio-tabs,
+.portfolio-tabs:has(#tab-experience[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .portfolio-tabs button {
   min-width: 0;
   max-width: 100%;
@@ -506,6 +509,8 @@ h1 {
   letter-spacing: -.05em;
   overflow-wrap: anywhere;
 }
+#tab-projects { justify-self: start; text-align: left; }
+#tab-experience { justify-self: end; text-align: right; }
 .portfolio-tabs button:hover, .portfolio-tabs button[aria-selected="true"] { color: var(--text); }
 .tab-divider { width: 1px; height: 1.25rem; background: var(--strong-border); }
 
@@ -699,7 +704,7 @@ h2 { font-size: clamp(1.55rem, 2.8vw, 2rem); line-height: 1.15; letter-spacing: 
   position: relative;
   display: grid;
   grid-template-columns: minmax(190px, 248px) minmax(0, 1fr);
-  gap: 20px;
+  gap: 16px clamp(30px, 4.5vw, 72px);
   align-items: start;
   padding: 17px 19px;
   border: 1px solid var(--border);
@@ -820,9 +825,11 @@ h2 { font-size: clamp(1.55rem, 2.8vw, 2rem); line-height: 1.15; letter-spacing: 
   font: .72rem/1.4 var(--mono);
 }
 .company-period .ui-icon { color: var(--accent); margin-top: 1px; }
-.timeline-content h3 { font-size: 1.05rem; letter-spacing: -.025em; }
+.timeline-content { min-width: 0; }
+.timeline-position { max-width: 72ch; margin-inline-start: auto; text-align: right; overflow-wrap: anywhere; }
+.timeline-position h3 { font-size: 1.05rem; letter-spacing: -.025em; }
 .timeline-content p { margin-top: 4px; color: var(--muted); font-size: .87rem; }
-.timeline-content details { margin-top: 10px; }
+.timeline-content details { margin-top: 17px; }
 .timeline-content summary {
   display: flex;
   align-items: center;
@@ -956,7 +963,7 @@ body:has(.gallery[open]) { overflow: hidden; }
   .highlight-card { grid-template-columns: 24px minmax(0, 1fr); padding: 7px; gap: 6px; }
   .highlight-copy strong { font-size: .86rem; overflow-wrap: anywhere; }
   .highlight-copy span { font-size: .69rem; }
-  .timeline-entry { grid-template-columns: 1fr; gap: 8px; padding: 11px 12px; }
+  .timeline-entry { grid-template-columns: 1fr; padding: 11px 12px; }
   .work-metrics { grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr)); }
   .contact-section { align-items: flex-start; flex-direction: column; margin-bottom: 26px; padding: 16px; }
   .hero-actions { margin-top: 18px; }
@@ -969,6 +976,7 @@ body:has(.gallery[open]) { overflow: hidden; }
 }
 
 @media (max-width: 490px) {
+  .portfolio-tabs button { font-size: clamp(.88rem, 4vw, 1.31rem); text-wrap: balance; }
   .card-content { padding: 13px; }
 }
 

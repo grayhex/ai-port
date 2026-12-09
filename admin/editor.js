@@ -376,7 +376,7 @@ function aboutFields(container) {
     markChanged();
     render();
   }, 'delete'));
-  panel.append(files, bilingual(intro, 'role', 'Должность / сфера'),
+  panel.append(bilingual(intro, 'name', 'Имя и фамилия'), files, bilingual(intro, 'role', 'Должность / сфера'),
     bilingual(intro, 'description', 'Текст обо мне', true),
     bilingual(intro, 'experienceDescription', 'Вводный текст блока опыта', true));
   container.append(panel,

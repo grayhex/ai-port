@@ -9,10 +9,10 @@ from urllib.parse import quote, urlsplit
 
 if __package__:
     from .markdown_export import text, write_exports
-    from .portfolio_content import SECTION_TITLES, ordered_projects, section_titles
+    from .portfolio_content import SECTION_TITLES, ordered_projects, profile_names, section_titles
 else:
     from markdown_export import text, write_exports
-    from portfolio_content import SECTION_TITLES, ordered_projects, section_titles
+    from portfolio_content import SECTION_TITLES, ordered_projects, profile_names, section_titles
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -106,7 +106,11 @@ def build(destination: Path) -> None:
         frames = manifest[project][default_theme] or manifest[project][alternate_theme]
         cards.append(project_card(template, project, details, frames[0] if frames else "", lazy=bool(cards)))
 
-    html = (ROOT / "index.html").read_text(encoding="utf-8").replace(
+    names = profile_names(profile)
+    html = Template((ROOT / "index.html").read_text(encoding="utf-8")).substitute(
+        name_ru=escape(names["ru"]), name_en=escape(names["en"]),
+        initials=escape("".join(part[0] for part in names["ru"].split()[:2]).upper()),
+    ).replace(
         '<html lang="ru" data-theme="dark">',
         f'<html lang="ru" data-theme="{default_theme}" data-english-enabled="{str(english).lower()}" '
         f'data-show-experience="{str(experience).lower()}">',
