@@ -1,0 +1,438 @@
+const outlet = document.querySelector('#editor');
+const navigation = document.querySelector('#navigation');
+const publishButton = document.querySelector('#publish');
+const refreshButton = document.querySelector('#refresh');
+const status = document.querySelector('#status');
+const tones = {
+  '': 'Нейтральный', violet: 'Фиолетовый', blue: 'Синий', cyan: 'Бирюзовый',
+  green: 'Зелёный', amber: 'Янтарный', rose: 'Розовый',
+};
+const bytesPerImage = 8 * 1024 * 1024;
+const acceptedFiles = 'image/png,image/jpeg,image/webp';
+let section = 'projects';
+let selectedProject;
+let state;
+let galleries = {};
+let galleryEdits = new Set();
+let logoUploads = new Map();
+let openJobs = new Set();
+const previewUrls = new Set();
+let dirty = false;
+let busy = false;
+
+function node(tag, text = '', className) {
+  const item = document.createElement(tag);
+  item.textContent = text;
+  if (className) item.className = className;
+  return item;
+}
+
+function say(message, isError = false) {
+  status.textContent = message;
+  status.classList.toggle('error', isError);
+}
+
+function markChanged() {
+  if (!dirty) say('Есть неопубликованные изменения.');
+  dirty = true;
+  publishButton.disabled = busy;
+}
+
+function action(label, handler, className) {
+  const button = node('button', label, className);
+  button.type = 'button';
+  button.addEventListener('click', handler);
+  return button;
+}
+
+function plain(label, value, update, {multiline = false, placeholder = ''} = {}) {
+  const field = node('label', '', 'field');
+  const input = node(multiline ? 'textarea' : 'input');
+  if (!multiline) input.type = 'text';
+  input.value = value ?? '';
+  input.placeholder = placeholder;
+  input.addEventListener('input', () => {
+    update(input.value);
+    markChanged();
+  });
+  field.append(node('span', label), input);
+  return field;
+}
+
+function bilingual(obj, key, label, multiline = false) {
+  const field = node('fieldset', '', 'translated');
+  field.append(node('legend', label));
+  const value = obj[key];
+  const translated = typeof value === 'string' ? {ru: value, en: value} : value ?? {};
+  field.append(...['ru', 'en'].map((lang) => plain(
+    lang.toUpperCase(), translated[lang],
+    (text) => { translated[lang] = text; obj[key] = translated; },
+    {multiline},
+  )));
+  return field;
+}
+
+function choice(label, value, options, update, editsContent = true) {
+  const field = node('label', '', 'field');
+  const select = node('select');
+  for (const [key, text] of Object.entries(options)) {
+    const option = node('option', text);
+    option.value = key;
+    select.append(option);
+  }
+  select.value = value ?? '';
+  select.addEventListener('change', () => {
+    update(select.value);
+    if (editsContent) markChanged();
+  });
+  field.append(node('span', label), select);
+  return field;
+}
+
+function controls(list, index, commit) {
+  const group = node('div', '', 'row-controls');
+  const move = (direction) => {
+    const [item] = list.splice(index, 1);
+    list.splice(index + direction, 0, item);
+    commit();
+  };
+  const earlier = action('↑', () => move(-1));
+  const later = action('↓', () => move(1));
+  earlier.setAttribute('aria-label', 'Выше');
+  later.setAttribute('aria-label', 'Ниже');
+  earlier.disabled = index === 0;
+  later.disabled = index === list.length - 1;
+  group.append(earlier, later, action('Удалить', () => {
+    list.splice(index, 1);
+    commit();
+  }, 'delete'));
+  return group;
+}
+
+function listEditor(title, list, create, draw, addLabel) {
+  const panel = node('section', '', 'panel');
+  panel.append(node('h3', title));
+  function refresh() {
+    markChanged();
+    render();
+  }
+  list.forEach((item, index) => {
+    const row = node('div', '', 'list-row');
+    row.append(...draw(item, index), controls(list, index, refresh));
+    panel.append(row);
+  });
+  panel.append(action(addLabel, () => {
+    list.push(create());
+    refresh();
+  }, 'add'));
+  return panel;
+}
+
+function linksEditor(title, items, direct = false) {
+  return listEditor(title, items, () => ({label: {ru: '', en: ''}, url: ''}), (item) => [
+    bilingual(item, 'label', 'Подпись'),
+    plain('Адрес', item.url, (value) => { item.url = value; },
+      {placeholder: direct ? 'https://, mailto: или tel:' : 'https://'}),
+  ], 'Добавить ссылку');
+}
+
+function imagePicker(label, multiple, process) {
+  const field = node('label', '', 'file-field');
+  const input = node('input');
+  input.type = 'file';
+  input.accept = acceptedFiles;
+  input.multiple = multiple;
+  input.addEventListener('change', async () => {
+    if (!input.files.length || busy) return;
+    const files = Array.from(input.files);
+    if (files.some((file) => file.size > bytesPerImage || !file.size)) {
+      say('Загрузите изображение размером до 8 МБ.', true);
+      input.value = '';
+      return;
+    }
+    busy = true;
+    publishButton.disabled = true;
+    refreshButton.disabled = true;
+    try {
+      const results = await Promise.all(files.map(readFile));
+      process(results);
+      markChanged();
+      render();
+    } catch (error) {
+      say(error.message, true);
+      input.value = '';
+    } finally {
+      busy = false;
+      publishButton.disabled = !dirty;
+      refreshButton.disabled = false;
+    }
+  });
+  field.append(node('span', label), input);
+  return field;
+}
+
+function readFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Не удалось прочитать изображение.'));
+    reader.onload = () => {
+      const image = new Image();
+      const preview = URL.createObjectURL(file);
+      image.onload = () => {
+        previewUrls.add(preview);
+        resolve({name: file.name, upload: reader.result.split(',')[1], preview});
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(preview);
+        reject(new Error('Файл не удалось открыть как изображение.'));
+      };
+      image.src = preview;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function picture(item, className) {
+  const image = node('img', '', className);
+  image.alt = item.name || item.path.split('/').at(-1);
+  image.src = item.preview || '/api/image?' + new URLSearchParams({revision: state.revision, path: item.path});
+  return image;
+}
+
+function galleryEditor(project, theme) {
+  const mode = theme === 'dark' ? 'Тёмная тема' : 'Светлая тема';
+  const panel = node('section', '', 'panel');
+  const figures = node('div', '', 'media-grid');
+  const images = galleries[project][theme];
+  const changed = () => {
+    galleryEdits.add(`${project}/${theme}`);
+    markChanged();
+    render();
+  };
+  images.forEach((item, index) => {
+    const figure = node('figure', '', 'media-tile');
+    figure.append(picture(item), node('figcaption', `${index + 1} · ${item.name || item.path.split('/').at(-1)}`),
+      controls(images, index, changed));
+    figures.append(figure);
+  });
+  panel.append(node('h3', mode));
+  if (!images.length) panel.append(node('p', 'Пока пусто. На сайте используются кадры другой темы.', 'muted'));
+  panel.append(figures, imagePicker('Добавить кадры', true, (uploaded) => {
+    images.push(...uploaded);
+    galleryEdits.add(`${project}/${theme}`);
+  }));
+  return panel;
+}
+
+function projectFields(container) {
+  const projects = state.profile.projects;
+  const names = Object.fromEntries(Object.entries(projects).map(([id, project]) =>
+    [id, project.name.ru || project.name.en || project.name]));
+  const project = projects[selectedProject];
+  container.append(choice('Карточка', selectedProject, names, (key) => {
+    selectedProject = key;
+    render();
+  }, false));
+  const main = node('section', '', 'panel');
+  main.append(node('h3', 'Карточка'),
+    bilingual(project, 'name', 'Название'),
+    bilingual(project, 'category', 'Категория'),
+    bilingual(project.status, 'label', 'Статус'),
+    choice('Цвет статуса', project.status.tone, {live: 'Зелёный', beta: 'Янтарный', paused: 'Фиолетовый'},
+      (value) => { project.status.tone = value; }),
+    bilingual(project, 'description', 'Продукт и цель', true),
+    bilingual(project, 'development', 'Разработка', true));
+  const technologies = listEditor('Технологии', project.technologies, () => ({label: '', tone: ''}), (item) => [
+    bilingual(item, 'label', 'Метка'),
+    choice('Цвет', item.tone, tones, (value) => { item.tone = value; }),
+  ], 'Добавить технологию');
+  const tags = (key, title) => {
+    project[key] ??= [];
+    const list = project[key];
+    return listEditor(title, list, () => ({ru: '', en: ''}), (item, index) => [
+      bilingual(list, index, 'Метка'),
+    ], 'Добавить метку');
+  };
+  container.append(main, technologies, tags('models', 'AI-модели'), tags('agents', 'AI-инструменты'),
+    linksEditor('Кнопки и ссылки', project.links), galleryEditor(selectedProject, 'dark'), galleryEditor(selectedProject, 'light'));
+}
+
+function aboutFields(container) {
+  const intro = state.profile.intro;
+  const panel = node('section', '', 'panel');
+  panel.append(bilingual(intro, 'focus', 'Метка в шапке'),
+    bilingual(intro, 'role', 'Должность / сфера'),
+    bilingual(intro, 'description', 'Текст обо мне', true),
+    bilingual(intro, 'experienceDescription', 'Вводный текст блока опыта', true));
+  container.append(panel,
+    listEditor('Показатели под шапкой', intro.highlights, () => ({value: {}, label: {}}), (item) => [
+      bilingual(item, 'value', 'Показатель'), bilingual(item, 'label', 'Подпись'),
+    ], 'Добавить показатель'));
+}
+
+function experienceFields(container) {
+  const list = state.profile.experience;
+  list.forEach((job, index) => {
+    const panel = node('details', '', 'panel');
+    panel.open = openJobs.has(job);
+    panel.addEventListener('toggle', () => {
+      if (panel.open) openJobs.add(job);
+      else openJobs.delete(job);
+    });
+    const company = job.company.ru || job.company.en || 'Новая компания';
+    panel.append(node('summary', company),
+      bilingual(job, 'company', 'Компания'),
+      bilingual(job, 'role', 'Должность'),
+      bilingual(job, 'period', 'Период'),
+      bilingual(job, 'overview', 'Зона ответственности', true));
+    const logos = node('section', '', 'logo-row');
+    const logo = logoUploads.get(job) || (job.logo ? {path: job.logo} : null);
+    if (logo) logos.append(picture(logo, 'logo-preview'));
+    logos.append(plain('Монограмма', job.monogram, (value) => { job.monogram = value; }),
+      imagePicker('Загрузить логотип', false, ([uploaded]) => { logoUploads.set(job, uploaded); }));
+    if (logo) logos.append(action('Убрать логотип', () => {
+      logoUploads.delete(job);
+      delete job.logo;
+      markChanged();
+      render();
+    }, 'delete'));
+    panel.append(logos,
+      listEditor('Достижения', job.milestones, () => ({title: {}, description: {}}), (item) => [
+        bilingual(item, 'title', 'Заголовок'), bilingual(item, 'description', 'Результат', true),
+      ], 'Добавить достижение'),
+      controls(list, index, () => { markChanged(); render(); }));
+    container.append(panel);
+  });
+  container.append(action('Добавить место работы', () => {
+    const job = {company: {}, role: {}, period: {}, overview: {}, monogram: '', milestones: []};
+    list.unshift(job);
+    openJobs.add(job);
+    markChanged();
+    render();
+  }, 'add'));
+}
+
+function contactsFields(container) {
+  const contacts = state.profile.contacts;
+  const panel = node('section', '', 'panel');
+  panel.append(bilingual(contacts, 'description', 'Текст блока контактов', true),
+    node('p', 'Поля контактов видны посетителям после публикации.', 'muted'));
+  container.append(panel, linksEditor('Поля контактов', contacts.links, true));
+}
+
+const sections = {
+  projects: ['Проекты', projectFields],
+  experience: ['Опыт работы', experienceFields],
+  about: ['Обо мне', aboutFields],
+  contacts: ['Контакты', contactsFields],
+};
+
+function render() {
+  if (!state) return;
+  const [title, draw] = sections[section];
+  const content = node('div', '', 'fields');
+  draw(content);
+  outlet.replaceChildren(node('h2', title), content);
+  for (const button of navigation.querySelectorAll('button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.section === section));
+  }
+}
+
+async function request(path, options) {
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Не удалось связаться с редактором.');
+  return data;
+}
+
+async function load(afterPublish = false) {
+  const result = await request('/api/state');
+  for (const url of previewUrls) URL.revokeObjectURL(url);
+  previewUrls.clear();
+  state = result;
+  openJobs = new Set(result.profile.experience.slice(0, 1));
+  galleries = Object.fromEntries(Object.entries(result.galleries).map(([id, modes]) => [
+    id, Object.fromEntries(Object.entries(modes).map(([theme, paths]) => [theme, paths.map((path) => ({path}))])),
+  ]));
+  galleryEdits = new Set();
+  logoUploads = new Map();
+  selectedProject ??= Object.keys(state.profile.projects)[0];
+  dirty = false;
+  document.querySelector('#account').textContent = `@${result.login} · grayhex/ai-port`;
+  render();
+  if (!afterPublish) say('Данные загружены из main.');
+}
+
+navigation.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-section]');
+  if (!button || busy) return;
+  section = button.dataset.section;
+  render();
+});
+
+function setBusy(value) {
+  busy = value;
+  outlet.inert = value;
+  navigation.inert = value;
+  publishButton.disabled = value || !dirty;
+  refreshButton.disabled = value;
+}
+
+refreshButton.addEventListener('click', async () => {
+  if (dirty && !confirm('Загрузить данные из GitHub и сбросить изменения в редакторе?')) return;
+  setBusy(true);
+  try {
+    await load();
+  } catch (error) {
+    say(error.message, true);
+  } finally {
+    setBusy(false);
+  }
+});
+
+publishButton.addEventListener('click', async () => {
+  if (!dirty || busy) return;
+  setBusy(true);
+  say('Сохраняю изменения в GitHub…');
+  try {
+    const edits = {};
+    for (const key of galleryEdits) {
+      const [project, theme] = key.split('/');
+      edits[project] ??= {};
+      edits[project][theme] = galleries[project][theme].map(({path, upload}) => upload ? {upload} : {path});
+    }
+    const logos = {};
+    state.profile.experience.forEach((job, index) => {
+      if (logoUploads.has(job)) logos[index] = logoUploads.get(job).upload;
+    });
+    const result = await request('/api/publish', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits, logos}),
+    });
+    dirty = false;
+    const message = result.changed
+      ? `Изменения сохранены в main (${result.revision.slice(0, 7)}). GitHub Pages обновляет сайт.`
+      : 'Новых изменений нет.';
+    say(message);
+    try {
+      await load(true);
+    } catch {
+      say(message + ' Нажмите «Обновить» перед дальнейшим редактированием.');
+    }
+  } catch (error) {
+    say(error.message, true);
+  } finally {
+    setBusy(false);
+  }
+});
+
+window.addEventListener('beforeunload', (event) => {
+  if (dirty) {
+    event.preventDefault();
+    event.returnValue = '';
+  }
+});
+
+setBusy(true);
+load().catch((error) => say(error.message, true)).finally(() => setBusy(false));

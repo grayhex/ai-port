@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Редактор портфолио</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script defer src="/editor.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Редактор портфолио</h1>
+      <p id="account"></p>
+    </div>
+    <div class="publish-actions">
+      <button type="button" id="refresh" disabled>Обновить</button>
+      <button type="button" id="publish" class="primary" disabled>Опубликовать изменения</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <nav id="navigation" aria-label="Разделы редактора">
+      <button type="button" data-section="projects" aria-pressed="true">Проекты</button>
+      <button type="button" data-section="experience" aria-pressed="false">Опыт работы</button>
+      <button type="button" data-section="about" aria-pressed="false">Обо мне</button>
+      <button type="button" data-section="contacts" aria-pressed="false">Контакты</button>
+    </nav>
+    <main>
+      <p id="status" role="status" aria-live="polite">Загружаю данные из GitHub…</p>
+      <div id="editor"></div>
+    </main>
+  </div>
+</body>
+</html>

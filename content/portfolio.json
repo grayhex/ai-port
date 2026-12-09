@@ -39,7 +39,15 @@
           "en": "in Alfa-Bank’s risk technology organization"
         }
       }
-    ]
+    ],
+    "focus": {
+      "ru": "ИТ-руководство и AI-агенты",
+      "en": "Technology leadership & AI agents"
+    },
+    "experienceDescription": {
+      "ru": "Запуск ИТ-продуктов и управление командами в банках, системной интеграции, страховании и телекоме.",
+      "en": "Technology delivery and team leadership across banking, systems integration, insurance and telecom."
+    }
   },
   "experience": [
     {
@@ -326,7 +334,41 @@
       "development": {
         "ru": "Веб-приложение на Next.js и PostgreSQL хранит профили, велосипеды и маршруты. Нативный клиент на Kotlin и Jetpack Compose работает через версионированный API. CI проверяет типы, HTTP-сценарии и контракт с Android.",
         "en": "Next.js and PostgreSQL back the web app’s profiles, bikes and routes. A native Kotlin and Jetpack Compose client uses a versioned API. CI checks types, HTTP scenarios and the Android API contract."
-      }
+      },
+      "status": {
+        "tone": "live",
+        "label": {
+          "ru": "Запущен",
+          "en": "Live"
+        }
+      },
+      "category": {
+        "ru": "Веб и Android",
+        "en": "Web & Android"
+      },
+      "links": [
+        {
+          "label": {
+            "ru": "Открыть сайт",
+            "en": "Visit site"
+          },
+          "url": "https://colabike.ru/"
+        },
+        {
+          "label": {
+            "ru": "Web",
+            "en": "Web"
+          },
+          "url": "https://github.com/grayhex/cola"
+        },
+        {
+          "label": {
+            "ru": "Android",
+            "en": "Android"
+          },
+          "url": "https://github.com/grayhex/colabike-android"
+        }
+      ]
     },
     "mgo": {
       "name": {
@@ -359,7 +401,27 @@
       "development": {
         "ru": "React-интерфейс и API на Fastify разделены с рантаймами эмуляции. Сборка Docker Compose рассчитана на локальное развёртывание. В проекте есть проверки совместимости браузерного плеера, профилей устройств и сохранений.",
         "en": "The React interface and Fastify API are separate from the emulation runtimes. Docker Compose packages the app for self-hosting, with compatibility checks for the browser player, device profiles and saves."
-      }
+      },
+      "status": {
+        "tone": "live",
+        "label": {
+          "ru": "Локальный запуск",
+          "en": "Self-hosted"
+        }
+      },
+      "category": {
+        "ru": "Эмуляция",
+        "en": "Emulation"
+      },
+      "links": [
+        {
+          "label": {
+            "ru": "GitHub",
+            "en": "GitHub"
+          },
+          "url": "https://github.com/grayhex/MGO"
+        }
+      ]
     },
     "mayakina": {
       "name": {
@@ -388,7 +450,27 @@
       "development": {
         "ru": "Сайт работает на Grav CMS. Страницы и материалы хранятся в файловой структуре, а Twig-шаблоны отвечают за представление проектов и сайта студии.",
         "en": "The site runs on Grav CMS. Pages and media are file-based, with Twig templates rendering the studio site and project pages."
-      }
+      },
+      "status": {
+        "tone": "live",
+        "label": {
+          "ru": "Запущен",
+          "en": "Live"
+        }
+      },
+      "category": {
+        "ru": "Сайт студии",
+        "en": "Studio website"
+      },
+      "links": [
+        {
+          "label": {
+            "ru": "Открыть сайт",
+            "en": "Visit site"
+          },
+          "url": "https://mayakina.ru/"
+        }
+      ]
     },
     "5gensaves": {
       "name": {
@@ -417,7 +499,34 @@
       "development": {
         "ru": "Каталог собирается из исходных данных Python-скриптами. JavaScript-интерфейс показывает варианты сохранений по устройствам. CI проверяет каталог и браузерные сценарии, а статическая сборка публикуется на GitHub Pages.",
         "en": "Python scripts generate the catalog from source data. The JavaScript interface presents downloads by device. CI validates catalog data and browser flows, then publishes the static build to GitHub Pages."
-      }
+      },
+      "status": {
+        "tone": "live",
+        "label": {
+          "ru": "Запущен",
+          "en": "Live"
+        }
+      },
+      "category": {
+        "ru": "Веб-приложение",
+        "en": "Web app"
+      },
+      "links": [
+        {
+          "label": {
+            "ru": "Открыть архив",
+            "en": "Browse archive"
+          },
+          "url": "https://grayhex.github.io/5GenSaves/"
+        },
+        {
+          "label": {
+            "ru": "GitHub",
+            "en": "GitHub"
+          },
+          "url": "https://github.com/grayhex/5GenSaves"
+        }
+      ]
     },
     "id52mod": {
       "name": {
@@ -452,7 +561,34 @@
       "development": {
         "ru": "Исследование штатной прошивки отделено от сборки пользовательского выпуска. Инструменты на Python помогают собирать и проверять релизы, а веб-сборщик выполняет локальную обработку в браузере.",
         "en": "Research on the stock firmware is separate from assembling a user release. Python tooling supports release preparation and validation, while the web builder processes files locally in the browser."
-      }
+      },
+      "status": {
+        "tone": "beta",
+        "label": {
+          "ru": "Бета-тест",
+          "en": "Beta"
+        }
+      },
+      "category": {
+        "ru": "Прошивка",
+        "en": "Firmware"
+      },
+      "links": [
+        {
+          "label": {
+            "ru": "Сборщик",
+            "en": "Builder"
+          },
+          "url": "https://grayhex.github.io/ID52Mod/"
+        },
+        {
+          "label": {
+            "ru": "GitHub",
+            "en": "GitHub"
+          },
+          "url": "https://github.com/grayhex/ID52Mod"
+        }
+      ]
     },
     "symbian": {
       "name": {
@@ -485,7 +621,34 @@
       "development": {
         "ru": "YESKIA реализован как десктопное приложение на Tauri, Rust и React. Веб-пространство SymPort использует React и Python-бэкенд. Разные транспорты и модели устройств проверяются отдельно.",
         "en": "YESKIA is a Tauri desktop app built with Rust and React. SymPort is a React workspace with a Python backend. Device models and transport options are checked separately."
-      }
+      },
+      "status": {
+        "tone": "paused",
+        "label": {
+          "ru": "На паузе",
+          "en": "On hold"
+        }
+      },
+      "category": {
+        "ru": "Утилиты для Symbian",
+        "en": "Symbian utilities"
+      },
+      "links": [
+        {
+          "label": {
+            "ru": "YESKIA",
+            "en": "YESKIA"
+          },
+          "url": "https://github.com/grayhex/YESKIA"
+        },
+        {
+          "label": {
+            "ru": "s60modern",
+            "en": "s60modern"
+          },
+          "url": "https://github.com/grayhex/s60modern"
+        }
+      ]
     }
   },
   "contacts": {

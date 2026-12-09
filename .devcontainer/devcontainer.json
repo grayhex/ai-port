@@ -1,0 +1,14 @@
+{
+  "name": "Portfolio editor",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [8765],
+  "portsAttributes": {
+    "8765": {
+      "label": "Private portfolio editor",
+      "onAutoForward": "silent"
+    }
+  }
+}

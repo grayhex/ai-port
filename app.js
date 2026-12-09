@@ -96,6 +96,7 @@ function pictureLabel(index, length) {
 
 function setImage(image, src, label) {
   if (image.getAttribute('src') !== src) image.setAttribute('src', src);
+  image.hidden = false;
   image.alt = label;
 }
 
@@ -121,14 +122,16 @@ const carousels = Array.from(document.querySelectorAll('.project-card[data-proje
   const count = cover.querySelector('.cover-count');
   const enlarge = cover.querySelector('.cover-enlarge');
   const buttons = Array.from(cover.querySelectorAll('[data-cover-step]'));
-  const fallback = [image.getAttribute('src')];
+  const fallback = [image.getAttribute('src')].filter(Boolean);
   let index = 0;
   let frames = fallback;
 
   function refresh() {
     const lists = screenshots[project] ?? {};
     const otherTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    frames = [lists[root.dataset.theme], lists[otherTheme], fallback].find((list) => list?.length);
+    frames = [lists[root.dataset.theme], lists[otherTheme], fallback].find((list) => list?.length) ?? [];
+    enlarge.hidden = !supportsDialog || !frames.length;
+    if (!frames.length) return;
     index = Math.min(index, frames.length - 1);
     const title = card.querySelector('h3').textContent;
     const src = frames[index];
@@ -154,7 +157,6 @@ const carousels = Array.from(document.querySelectorAll('.project-card[data-proje
   cover.addEventListener('keydown', (event) => keyboardSteps(event, step));
 
   if (supportsDialog) {
-    enlarge.hidden = false;
     enlarge.addEventListener('click', () => {
       openCover = controller;
       refresh();
@@ -242,6 +244,16 @@ function renderProjects(projects) {
     const card = heading?.closest('.project-card');
     if (!card) continue;
     heading.textContent = localText(project.name);
+    if (project.category) card.querySelector('.category').textContent = localText(project.category);
+    if (project.status) {
+      const status = card.querySelector('.status');
+      status.textContent = localText(project.status.label);
+      status.className = 'status';
+      if (['live', 'beta', 'paused'].includes(project.status.tone)) status.classList.add(project.status.tone);
+    }
+    if (project.links) {
+      card.querySelector('.card-actions').replaceChildren(...renderLinks(project.links, false));
+    }
     card.querySelector('.summary').textContent = localText(project.description);
     const development = card.querySelector('.development');
     development.textContent = localText(project.development);
@@ -259,18 +271,17 @@ function renderProjects(projects) {
   }
 }
 
-function renderContacts(contacts) {
-  document.querySelector('#contact-intro').textContent = localText(contacts.description);
+function renderLinks(items, allowDirect) {
   const links = [];
-  for (const contact of contacts.links) {
+  for (const item of items) {
     let url;
     try {
-      url = new URL(contact.url);
+      url = new URL(item.url);
     } catch {
       continue;
     }
-    if (url.protocol !== 'https:' && url.protocol !== 'mailto:') continue;
-    const link = element('a', localText(contact.label), 'button project-link');
+    if (url.protocol !== 'https:' && !(allowDirect && ['mailto:', 'tel:'].includes(url.protocol))) continue;
+    const link = element('a', localText(item.label), links.length === 0 || allowDirect ? 'button project-link' : 'button');
     link.href = url.href;
     if (url.protocol === 'https:') {
       link.target = '_blank';
@@ -281,12 +292,14 @@ function renderContacts(contacts) {
     }
     links.push(link);
   }
-  contactLinks.replaceChildren(...links);
+  return links;
 }
 
 function renderProfile() {
   if (!profileData) return;
   const {intro, experience, projects, contacts} = profileData;
+  if (intro.focus) document.querySelector('#profile-focus').textContent = localText(intro.focus);
+  if (intro.experienceDescription) document.querySelector('#experience-description').textContent = localText(intro.experienceDescription);
   document.querySelector('#profile-role').textContent = localText(intro.role);
   document.querySelector('#profile-intro').textContent = localText(intro.description);
   highlights.replaceChildren(...intro.highlights.map(({value, label}) => {
@@ -297,7 +310,8 @@ function renderProfile() {
   highlights.hidden = !intro.highlights.length;
   renderExperience(experience);
   renderProjects(projects);
-  renderContacts(contacts);
+  document.querySelector('#contact-intro').textContent = localText(contacts.description);
+  contactLinks.replaceChildren(...renderLinks(contacts.links, true));
 }
 
 async function readJson(path) {
