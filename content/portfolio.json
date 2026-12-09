@@ -1047,17 +1047,24 @@
     "links": [
       {
         "label": {
-          "ru": "GitHub",
-          "en": "GitHub"
-        },
-        "url": "https://github.com/grayhex"
-      },
-      {
-        "label": {
           "ru": "Telegram",
           "en": ""
         },
-        "url": "https://t.me/grayhex"
+        "url": "https://t.me/retrotink"
+      },
+      {
+        "label": {
+          "ru": "MAX",
+          "en": ""
+        },
+        "url": "tel:+79959053335"
+      },
+      {
+        "label": {
+          "ru": "email",
+          "en": ""
+        },
+        "url": "mailto:grayhex@yandex.ru"
       }
     ]
   },
@@ -1070,19 +1077,19 @@
         "en": "Projects"
       },
       "experience": {
-        "ru": "Профиссиональный опыт",
+        "ru": "Профессиональный опыт",
         "en": "Experience"
       }
     }
   },
   "projectOrder": [
-    "apollo-brick-games",
-    "colabike",
     "mgo",
-    "mayakina",
-    "afterlight",
-    "5gensaves",
     "id52mod",
+    "apollo-brick-games",
+    "afterlight",
+    "colabike",
+    "5gensaves",
+    "mayakina",
     "symbian"
   ]
 }
