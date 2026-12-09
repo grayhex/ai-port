@@ -2,21 +2,21 @@
   "intro": {
     "role": {
       "ru": "ИТ-лидер и бизнес-партнёр",
-      "en": "IT leader and technology business partner"
+      "en": ""
     },
     "description": {
       "ru": "Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу кросс-функциональными командами и технологическими портфелями в финтехе. Применяю AI-агентов в разработке энтерпрайз уровня и в собственных проектах.",
-      "en": "I help businesses turn complex technology initiatives into releases. I lead cross-functional teams and technology portfolios in fintech, and use AI agents in banking software delivery and my own projects."
+      "en": ""
     },
     "highlights": [
       {
         "value": {
           "ru": "17+ лет опыта в ИТ",
-          "en": "17+ years"
+          "en": ""
         },
         "label": {
           "ru": "банки, финтех, страхование, интеграция,  телеком",
-          "en": "in IT across banking, insurance, integration and telecom"
+          "en": ""
         },
         "tone": "violet",
         "motion": "lift"
@@ -24,59 +24,59 @@
       {
         "value": {
           "ru": "Опыт управления дестяками производственных команд",
-          "en": "8–12 teams"
+          "en": ""
         },
         "label": {
           "ru": "и более 100 сотрудников IT-производства",
-          "en": "in VTB’s depository stream"
+          "en": ""
         },
         "tone": "blue",
         "motion": "tilt"
       },
       {
         "value": {
-          "ru": "30+ реализованных бизнес-проектов",
-          "en": "90+ specialists"
+          "ru": "30+ реализованных бизнес-проектов корпоративного сегмента",
+          "en": ""
         },
         "label": {
-          "ru": "5+ личных проектов",
-          "en": "in Alfa-Bank’s risk technology organization"
+          "ru": "Проекты импортозамещения и чистые бизнесовые решения",
+          "en": ""
         },
         "tone": "rose",
         "motion": "pulse"
       },
       {
         "value": {
-          "ru": "6 проектов",
-          "en": "6 projects"
+          "ru": "7+ личных проектов",
+          "en": ""
         },
         "label": {
-          "ru": "в личном портфолио",
-          "en": "in the personal portfolio"
+          "ru": "Социальная сеть, игровые проекты, модификация аппаратного ПО, портфолио студии",
+          "en": ""
         },
         "tone": "cyan",
         "motion": "pulse"
       },
       {
         "value": {
-          "ru": "Веб и Android",
-          "en": "Web and Android"
+          "ru": "Теоретический и практический опыт агенсткой разработки",
+          "en": ""
         },
         "label": {
-          "ru": "приложения для браузера и телефона",
-          "en": "applications for browsers and phones"
+          "ru": "Web, Mobile, Desktop",
+          "en": ""
         },
         "tone": "green",
         "motion": "tilt"
       },
       {
         "value": {
-          "ru": "AI-агенты",
-          "en": "AI agents"
+          "ru": "Опыт работы со всеми Frontier-моделями",
+          "en": ""
         },
         "label": {
-          "ru": "в разработке от прототипа до релиза",
-          "en": "from prototyping to release"
+          "ru": "Fable, Opus, Astra, Sol, Neon, Qwen, Kimi",
+          "en": ""
         },
         "tone": "amber",
         "motion": "lift"
@@ -88,7 +88,7 @@
     },
     "experienceDescription": {
       "ru": "Запуск ИТ-продуктов и управление командами в банках, системной интеграции, страховании и телекоме.",
-      "en": "Technology delivery and team leadership across banking, systems integration, insurance and telecom."
+      "en": ""
     },
     "photo": "assets/profile/45a9780b5f9022b6f131205c.png"
   },
