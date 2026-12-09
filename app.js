@@ -1,4 +1,6 @@
 const root = document.documentElement;
+const englishEnabled = root.dataset.englishEnabled !== 'false';
+const showExperience = root.dataset.showExperience !== 'false';
 const preferences = document.querySelector('.preferences');
 const themeButton = document.querySelector('.theme-button');
 const languages = Array.from(document.querySelectorAll('[data-lang]'));
@@ -41,6 +43,54 @@ function icon(name) {
   return svg;
 }
 
+const tabList = document.getElementById('portfolio-tabs');
+const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+let activeTab = location.hash === '#experience' && showExperience ? 'experience' : 'projects';
+
+function selectTab(panel) {
+  activeTab = panel === 'experience' && !tabList.hidden && showExperience ? panel : 'projects';
+  for (const tab of tabs) {
+    const id = tab.getAttribute('aria-controls');
+    const selected = id === activeTab;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(id).hidden = !selected;
+  }
+}
+
+tabList.addEventListener('click', (event) => {
+  const tab = event.target.closest('[role="tab"]');
+  if (!tab) return;
+  selectTab(tab.getAttribute('aria-controls'));
+  history.replaceState(null, '', '#' + activeTab);
+});
+
+tabList.addEventListener('keydown', (event) => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  const current = tabs.findIndex((tab) => tab.getAttribute('aria-controls') === activeTab);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + 1) % tabs.length;
+  event.preventDefault();
+  tabs[next].focus();
+  tabs[next].click();
+});
+
+window.addEventListener('hashchange', () => {
+  const panel = location.hash.slice(1);
+  if (!['projects', 'experience'].includes(panel)) return;
+  selectTab(panel);
+  requestAnimationFrame(() => (tabList.hidden ? document.getElementById(activeTab) : tabList).scrollIntoView());
+});
+
+const aiAccess = document.querySelector('.ai-access');
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape' || !aiAccess.open) return;
+  aiAccess.open = false;
+  aiAccess.querySelector('summary').focus();
+});
+document.addEventListener('click', (event) => {
+  if (!aiAccess.contains(event.target)) aiAccess.open = false;
+});
+
 function savePreference(name, value) {
   try {
     localStorage.setItem(name, value);
@@ -61,6 +111,7 @@ function updateTheme() {
 }
 
 function setLanguage(next) {
+  if (!englishEnabled) next = 'ru';
   language = next;
   root.lang = next;
   document.title = next === 'ru' ? 'Sergey Cheptsov — Портфолио' : 'Sergey Cheptsov — Portfolio';
@@ -189,7 +240,12 @@ if (supportsDialog) {
 }
 
 function colorBadge({label, tone}) {
-  const badge = element('li', localText(label));
+  const text = localText(label);
+  const kind = /sql|redis|mongo|database/i.test(text) ? 'database'
+    : /react|next|fastify|tauri|compose|grav|twig|vue/i.test(text) ? 'layers'
+      : /docker|pages|arm|ghidra/i.test(text) ? 'box' : 'code';
+  const badge = element('li', '');
+  badge.append(icon(kind), document.createTextNode(text));
   if (tone) badge.dataset.tone = tone;
   return badge;
 }
@@ -242,7 +298,6 @@ function renderExperience(experience) {
     entry.append(company, description);
     return entry;
   }));
-  document.getElementById('experience').hidden = !experience.length;
 }
 
 function renderProjects(projects) {
@@ -250,16 +305,34 @@ function renderProjects(projects) {
     const heading = document.getElementById(`${id}-title`);
     const card = heading?.closest('.project-card');
     if (!card) continue;
-    heading.textContent = localText(project.name);
+    if (project.links) {
+      const projectLinks = renderLinks(project.links, false);
+      const sources = projectLinks.filter((link) => new URL(link.href).hostname === 'github.com');
+      const primary = projectLinks.find((link) => !sources.includes(link)) || projectLinks[0];
+      if (primary) {
+        const title = primary.cloneNode(false);
+        title.className = 'project-title-link';
+        const arrow = element('span', '', 'external-mark');
+        arrow.setAttribute('aria-hidden', 'true');
+        title.append(document.createTextNode(localText(project.name)), arrow);
+        heading.replaceChildren(title);
+      } else {
+        heading.textContent = localText(project.name);
+      }
+      for (const link of sources) {
+        link.removeAttribute('class');
+        if (!/^GitHub\b/i.test(link.textContent)) link.prepend('GitHub · ');
+      }
+      card.querySelector('.project-source-links').replaceChildren(...sources);
+    } else {
+      (heading.querySelector('a') || heading).firstChild.textContent = localText(project.name);
+    }
     if (project.category) card.querySelector('.category').textContent = localText(project.category);
     if (project.status) {
       const status = card.querySelector('.status');
       status.textContent = localText(project.status.label);
       status.className = 'status';
       if (['live', 'beta', 'paused'].includes(project.status.tone)) status.classList.add(project.status.tone);
-    }
-    if (project.links) {
-      card.querySelector('.card-actions').replaceChildren(...renderLinks(project.links, false));
     }
     card.querySelector('.summary').textContent = localText(project.description);
     const development = card.querySelector('.development');
@@ -271,7 +344,7 @@ function renderProjects(projects) {
     const techLabels = project.technologies.map(colorBadge);
     const aiLabels = [...(project.models ?? []), ...(project.agents ?? [])].map((model) => {
       const badge = element('li', '', 'ai-tag');
-      badge.append(element('span', 'AI'), document.createTextNode(localText(model)));
+      badge.append(icon('bot'), document.createTextNode(localText(model)));
       return badge;
     });
     stack.replaceChildren(...techLabels, ...aiLabels);
@@ -311,7 +384,6 @@ function renderProfile() {
     portrait.hidden = true;
     portrait.removeAttribute('src');
   }
-  if (intro.focus) document.querySelector('#profile-focus').textContent = localText(intro.focus);
   if (intro.experienceDescription) document.querySelector('#experience-description').textContent = localText(intro.experienceDescription);
   document.querySelector('#profile-role').textContent = localText(intro.role);
   document.querySelector('#profile-intro').textContent = localText(intro.description);
@@ -321,7 +393,9 @@ function renderProfile() {
     return item;
   }));
   highlights.hidden = !intro.highlights.length;
-  renderExperience(experience);
+  tabList.hidden = !showExperience || !experience.length;
+  if (!tabList.hidden) renderExperience(experience);
+  selectTab(activeTab);
   renderProjects(projects);
   document.querySelector('#contact-intro').textContent = localText(contacts.description);
   contactLinks.replaceChildren(...renderLinks(contacts.links, true));
@@ -358,5 +432,8 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
   for (const item of document.querySelectorAll('.project-card, .contact-section')) reveal.observe(item);
 }
 
+tabList.hidden = !showExperience;
+selectTab(activeTab);
+if (location.hash === '#experience' && showExperience) requestAnimationFrame(() => tabList.scrollIntoView());
 setLanguage(language);
 preferences.hidden = false;

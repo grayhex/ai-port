@@ -104,6 +104,10 @@ textarea { resize: vertical; min-height: 86px; }
 .logo-row .field { max-width: 120px; }
 .logo-preview { width: 58px; height: 54px; object-fit: contain; background: #fff; border-radius: 7px; padding: 4px; }
 .portrait-preview { width: 88px; height: 106px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.site-settings { display: grid; gap: 10px; }
+.site-settings select { max-width: 16rem; }
+.setting-toggle { display: flex; align-items: center; gap: 9px; min-height: 34px; cursor: pointer; }
+.setting-toggle input { width: 1.05rem; height: 1.05rem; margin: 0; accent-color: var(--accent); }
 @media (max-width: 670px) {
   .topbar { position: static; align-items: flex-start; flex-direction: column; }
   .workspace { grid-template-columns: 1fr; gap: 12px; width: calc(100% - 24px); margin-top: 12px; }

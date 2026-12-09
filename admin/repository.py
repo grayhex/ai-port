@@ -11,11 +11,13 @@ import tempfile
 from threading import Lock
 from urllib.parse import urlsplit
 
-from scripts.build import IMAGE_EXTENSIONS, THEMES, order_gallery
+from scripts.build import IMAGE_EXTENSIONS, SITE_DEFAULTS, THEMES, order_gallery
 
 
 PROFILE = "content/portfolio.json"
+RESUME = "content/resume.md"
 PORTRAITS = "assets/profile/"
+EDITABLE_PATHS = (PROFILE, RESUME, "assets/screenshots/", "assets/logos/", PORTRAITS)
 BRANCH = "refs/heads/main"
 TRACKED = "refs/portfolio-editor/main"
 REVISION = re.compile(r"[0-9a-f]{40}")
@@ -72,6 +74,11 @@ def validate_links(value, field, direct=False):
 
 
 def validate_profile(profile, project_keys, existing_logos, existing_portraits):
+    settings = SITE_DEFAULTS | record(profile.get("settings", {}), "Настройки сайта")
+    if settings["defaultTheme"] not in THEMES:
+        raise InvalidEdit("Выберите светлую или тёмную тему.")
+    if any(type(settings[key]) is not bool for key in ("englishEnabled", "showExperience")):
+        raise InvalidEdit("Проверьте переключатели в настройках сайта.")
     intro = record(profile.get("intro"), "Обо мне")
     photo = intro.get("photo")
     if photo and (not isinstance(photo, str) or photo not in existing_portraits):
@@ -186,7 +193,11 @@ class Repository:
                 }
                 for project, data in profile["projects"].items()
             }
-        return {"revision": revision, "profile": profile, "galleries": galleries, "login": self.login}
+        return {
+            "revision": revision, "profile": profile, "galleries": galleries, "login": self.login,
+            "settingsDefaults": SITE_DEFAULTS,
+            "hasResume": RESUME in self.paths(revision, RESUME),
+        }
 
     def image(self, revision, path):
         parts = PurePosixPath(path).parts
@@ -203,6 +214,17 @@ class Repository:
         changes[path] = data
         return path
 
+    def check_revision(self, expected, base):
+        if expected == base:
+            return
+        try:
+            self.git("merge-base", "--is-ancestor", expected, base)
+            content_changed = self.git("diff", "--name-only", "-z", expected, base, "--", *EDITABLE_PATHS)
+        except subprocess.CalledProcessError:
+            content_changed = True
+        if content_changed:
+            raise Conflict("Содержимое сайта изменилось в main. Ваш черновик остался в редакторе. Проверьте изменения в GitHub перед повторной публикацией.")
+
     def publish(self, payload):
         payload = record(payload, "Изменения")
         expected = payload.get("revision")
@@ -210,8 +232,7 @@ class Repository:
             raise InvalidEdit("Обновите редактор перед публикацией.")
         with self.lock:
             base = self.pull_tip()
-            if base != expected:
-                raise Conflict("Ветка main изменилась. Ваш черновик остался в редакторе. Проверьте изменения в GitHub перед повторной публикацией.")
+            self.check_revision(expected, base)
             old_profile = self.read_profile(base)
             profile = record(deepcopy(payload.get("profile")), "Сайт")
             projects = old_profile["projects"]
@@ -221,6 +242,14 @@ class Repository:
             edits = record(payload.get("galleries", {}), "Галереи")
             logos = record(payload.get("logos", {}), "Логотипы")
             changes = {}
+            if "resumeMarkdown" in payload:
+                markdown = payload["resumeMarkdown"]
+                if not isinstance(markdown, str) or len(markdown.encode()) > 1024 * 1024:
+                    raise InvalidEdit("Загрузите Markdown-файл размером до 1 МБ.")
+                if markdown.strip():
+                    changes[RESUME] = markdown.encode()
+                elif RESUME in self.paths(base, RESUME):
+                    changes[RESUME] = None
             uploaded_photo = payload.get("profilePhoto")
             if uploaded_photo is not None:
                 profile["intro"]["photo"] = self.store_asset(PORTRAITS, uploaded_photo, changes)

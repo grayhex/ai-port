@@ -16,6 +16,7 @@ let galleries = {};
 let galleryEdits = new Set();
 let logoUploads = new Map();
 let profilePhoto = null;
+let resumeMarkdown;
 let openJobs = new Set();
 const previewUrls = new Set();
 let dirty = false;
@@ -271,8 +272,7 @@ function aboutFields(container) {
     markChanged();
     render();
   }, 'delete'));
-  panel.append(files, bilingual(intro, 'focus', 'Метка в шапке'),
-    bilingual(intro, 'role', 'Должность / сфера'),
+  panel.append(files, bilingual(intro, 'role', 'Должность / сфера'),
     bilingual(intro, 'description', 'Текст обо мне', true),
     bilingual(intro, 'experienceDescription', 'Вводный текст блока опыта', true));
   container.append(panel,
@@ -331,11 +331,78 @@ function contactsFields(container) {
   container.append(panel, linksEditor('Поля контактов', contacts.links, true));
 }
 
+function settingsFields(container) {
+  const {profile, settingsDefaults: defaults} = state;
+  const settings = {...defaults, ...profile.settings};
+  const update = (key, value) => { (profile.settings ??= {})[key] = value; };
+  const panel = node('section', '', 'panel site-settings');
+  panel.append(
+    choice('Тема по умолчанию', settings.defaultTheme, {dark: 'Тёмная', light: 'Светлая'},
+      (value) => update('defaultTheme', value)),
+    node('p', 'Тема применяется при первом посещении. Выбор посетителя сохраняется.', 'muted'),
+  );
+  for (const [key, name] of [
+    ['englishEnabled', 'Показывать английскую версию'],
+    ['showExperience', 'Показывать опыт работы и показатели под шапкой'],
+  ]) {
+    const label = node('label', '', 'setting-toggle');
+    const input = node('input');
+    input.type = 'checkbox';
+    input.name = key;
+    input.checked = settings[key];
+    input.addEventListener('change', () => {
+      update(key, input.checked);
+      markChanged();
+    });
+    label.append(input, node('span', name));
+    panel.append(label);
+  }
+  const markdown = node('section', '', 'panel');
+  markdown.append(node('h3', 'Markdown для AI-агентов'),
+    node('p', 'Краткая версия собирается из сайта. Загруженное полное резюме доступно, пока включён опыт работы.', 'muted'));
+  const file = node('label', '', 'file-field');
+  const input = node('input');
+  input.type = 'file';
+  input.accept = '.md,.markdown,text/markdown';
+  input.addEventListener('change', async () => {
+    const [selected] = input.files;
+    if (!selected || busy) return;
+    if (!selected.size || selected.size > 1024 * 1024) {
+      say('Выберите Markdown-файл размером до 1 МБ.', true);
+      return;
+    }
+    setBusy(true);
+    try {
+      const text = new TextDecoder('utf-8', {fatal: true}).decode(await selected.arrayBuffer());
+      if (!text.trim()) throw new Error();
+      resumeMarkdown = text;
+      markChanged();
+      render();
+    } catch {
+      say('Не удалось прочитать Markdown в UTF-8.', true);
+    } finally {
+      setBusy(false);
+    }
+  });
+  file.append(node('span', 'Загрузить полное резюме'), input);
+  markdown.append(file);
+  if (resumeMarkdown ?? state.hasResume) {
+    markdown.append(node('p', resumeMarkdown ? 'Новое резюме готово к публикации.' : 'Резюме загружено.', 'muted'));
+    markdown.append(action('Убрать полное резюме', () => {
+      resumeMarkdown = '';
+      markChanged();
+      render();
+    }, 'delete'));
+  }
+  container.append(panel, markdown);
+}
+
 const sections = {
   projects: ['Проекты', projectFields],
   experience: ['Опыт работы', experienceFields],
   about: ['Обо мне', aboutFields],
   contacts: ['Контакты', contactsFields],
+  settings: ['Настройки сайта', settingsFields],
 };
 
 function render() {
@@ -368,6 +435,7 @@ async function load(afterPublish = false) {
   galleryEdits = new Set();
   logoUploads = new Map();
   profilePhoto = null;
+  resumeMarkdown = undefined;
   selectedProject ??= Object.keys(state.profile.projects)[0];
   dirty = false;
   document.querySelector('#account').textContent = `@${result.login} · grayhex/ai-port`;
@@ -420,7 +488,7 @@ publishButton.addEventListener('click', async () => {
     const result = await request('/api/publish', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits, logos, profilePhoto: profilePhoto?.upload}),
+      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits, logos, profilePhoto: profilePhoto?.upload, resumeMarkdown}),
     });
     dirty = false;
     const message = result.changed

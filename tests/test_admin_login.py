@@ -19,11 +19,11 @@ class LoginTests(unittest.TestCase):
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
 
-    def request(self, path, method="GET", headers=None):
+    def request(self, path, method="GET", headers=None, body=None):
         with ExitStack() as stack:
             connection = HTTPConnection("127.0.0.1", self.port)
             stack.callback(connection.close)
-            connection.request(method, path, headers=headers or {})
+            connection.request(method, path, body=body, headers=headers or {})
             response = connection.getresponse()
             return response.status, response.headers
 
@@ -62,10 +62,37 @@ class LoginTests(unittest.TestCase):
         cookie = headers["Set-Cookie"].split(";", 1)[0]
         code, _ = self.request("/api/publish", "POST", {
             "Origin": "https://scheptsov.ru",
+            "Sec-Fetch-Site": "cross-site",
             "Content-Type": "application/json",
             "Cookie": cookie,
         })
         self.assertEqual(code, 403)
+        code, headers = self.request("/api/publish", "OPTIONS", {
+            "Origin": "https://scheptsov.ru",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        })
+        self.assertEqual(code, 501)
+        self.assertIsNone(headers.get("Access-Control-Allow-Origin"))
+
+    def test_same_origin_browser_can_publish_through_a_proxy(self):
+        class Repository:
+            def publish(self, payload):
+                self.payload = payload
+                return {"changed": True}
+
+        self.server.repository = Repository()
+        headers = {
+            "Origin": "http://127.0.0.1:8765",
+            "Sec-Fetch-Site": "same-origin",
+            "Content-Type": "application/json",
+            "Cookie": f"{COOKIE}={self.server.session}",
+        }
+        self.server.origin = "https://example-8765.app.github.dev"
+        self.assertEqual(self.request("/api/publish", "POST", headers, b'{"draft": true}')[0], 200)
+        self.assertEqual(self.server.repository.payload, {"draft": True})
+        headers["Content-Type"] = "text/plain"
+        self.assertEqual(self.request("/api/publish", "POST", headers, b"{}")[0], 403)
 
 
 if __name__ == "__main__":

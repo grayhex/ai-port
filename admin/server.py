@@ -19,7 +19,7 @@ OWNER = "grayhex"
 REPO = "grayhex/ai-port"
 PORT = 8765
 COOKIE = "portfolio_editor_session"
-ACCESS_LIFETIME = 15 * 60
+ACCESS_LIFETIME = 2 * 60 * 60
 MAX_BODY = 36 * 1024 * 1024
 PRIVATE_FILES = {"/": "index.html", "/editor.js": "editor.js", "/styles.css": "styles.css"}
 
@@ -132,14 +132,19 @@ class Handler(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(size))
 
     def do_POST(self):
-        if self.headers.get("Origin") != self.server.origin or self.headers.get_content_type() != "application/json":
-            self.json(HTTPStatus.FORBIDDEN, {"error": "Запрос отклонён."})
-            return
         if not self.authorized():
-            self.json(HTTPStatus.UNAUTHORIZED, {"error": "Сессия редактора завершилась."})
+            self.json(HTTPStatus.UNAUTHORIZED, {
+                "error": "Откройте ссылку входа в новой вкладке, затем повторите сохранение в этой."
+            })
             return
         if self.path != "/api/publish":
             self.json(HTTPStatus.NOT_FOUND, {"error": "Страница не найдена."})
+            return
+        # Codespaces can rewrite Origin. A cross-origin browser request carrying
+        # JSON requires a CORS preflight, which this server does not permit.
+        fetch_site = self.headers.get("Sec-Fetch-Site")
+        if self.headers.get_content_type() != "application/json" or fetch_site not in (None, "same-origin"):
+            self.json(HTTPStatus.FORBIDDEN, {"error": "Откройте редактор по ссылке приватного порта и повторите сохранение."})
             return
 
         try:
@@ -191,7 +196,7 @@ def main():
             print(f"GitHub подтвердил доступ @{login}.", flush=True)
             if origin.startswith("https://"):
                 print(f"В Codespaces оставьте порт {PORT} в режиме Private.", flush=True)
-            print(f"Откройте редактор (ссылка действует 15 минут): {server.access_url()}", flush=True)
+            print(f"Откройте редактор (ссылка действует 2 часа): {server.access_url()}", flush=True)
             server.serve_forever()
     except KeyboardInterrupt:
         pass
