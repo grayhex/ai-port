@@ -8,14 +8,34 @@ const translations = Array.from(document.querySelectorAll('[data-en]'), (node) =
 const labels = Array.from(document.querySelectorAll('[data-en-label]'), (node) => ({
   node, ru: node.getAttribute('aria-label'), en: node.dataset.enLabel,
 }));
-const filters = document.querySelector('.filters');
-const filterButtons = Array.from(filters.querySelectorAll('button'));
-const cards = Array.from(document.querySelectorAll('.project-card'));
-const filterResult = document.querySelector('#filter-result');
+const timeline = document.querySelector('.timeline');
+const highlights = document.querySelector('.profile-highlights');
+const contactLinks = document.querySelector('.contact-links');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 let language = root.lang === 'en' ? 'en' : 'ru';
-let activeFilter = 'all';
 let profileData;
+let screenshots = {};
+
+const localText = (value) => typeof value === 'string' ? value : value?.[language] || value?.ru || value?.en || '';
+
+function element(tag, content, className) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = content;
+  return node;
+}
+
+function icon(name) {
+  const namespace = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(namespace, 'svg');
+  const use = document.createElementNS(namespace, 'use');
+  svg.setAttribute('class', 'ui-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  use.setAttribute('href', `#icon-${name}`);
+  svg.append(use);
+  return svg;
+}
 
 function savePreference(name, value) {
   try {
@@ -33,37 +53,20 @@ function updateTheme() {
   themeButton.setAttribute('aria-label', themeLabel);
   themeButton.title = themeLabel;
   document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7fd' : '#0a0b12';
-}
-
-function setFilter(filter, announce = true) {
-  activeFilter = filter;
-  let count = 0;
-  for (const card of cards) {
-    card.hidden = filter !== 'all' && card.dataset.status !== filter;
-    if (!card.hidden) count++;
-  }
-  for (const button of filterButtons) {
-    button.setAttribute('aria-pressed', String(button.dataset.filter === filter));
-  }
-  if (announce) {
-    filterResult.textContent = language === 'ru' ? `Показано проектов — ${count}` : `${count} projects shown`;
-  }
+  for (const carousel of carousels) carousel.refresh();
 }
 
 function setLanguage(next) {
   language = next;
   root.lang = next;
-  document.title = next === 'ru' ? 'Sergey Cheptov — Портфолио' : 'Sergey Cheptov — Portfolio';
-  for (const translation of translations) translation.node.textContent = translation[next];
-  for (const label of labels) label.node.setAttribute('aria-label', label[next]);
+  document.title = next === 'ru' ? 'Sergey Cheptsov — Портфолио' : 'Sergey Cheptsov — Portfolio';
+  for (const {node, ...text} of translations) node.textContent = text[next];
+  for (const {node, ...text} of labels) node.setAttribute('aria-label', text[next]);
   for (const button of languages) {
     button.setAttribute('aria-pressed', String(button.dataset.lang === next));
   }
-  setFilter(activeFilter, Boolean(filterResult.textContent));
-  updateTheme();
   renderProfile();
-  for (const cover of carousels) cover.refresh();
-  updateCoverMotion();
+  updateTheme();
 }
 
 themeButton.addEventListener('click', () => {
@@ -78,150 +81,103 @@ for (const button of languages) {
     savePreference('grayhex-lang', language);
   });
 }
-for (const button of filterButtons) {
-  button.addEventListener('click', () => setFilter(button.dataset.filter));
-}
 
 const gallery = document.querySelector('.gallery');
 const galleryTitle = document.querySelector('#gallery-title');
 const galleryImage = document.querySelector('#gallery-image');
-const caption = document.querySelector('#gallery-caption');
-const pages = document.querySelector('#gallery-pages');
-const steps = Array.from(gallery.querySelectorAll('[data-step]'));
+const galleryCaption = document.querySelector('#gallery-caption');
+const gallerySteps = Array.from(gallery.querySelectorAll('[data-step]'));
+const supportsDialog = typeof gallery.showModal === 'function';
+let openCover;
 
-let shots = [];
-let current = 0;
-
-function showShot(index) {
-  current = (index + shots.length) % shots.length;
-  const screenshot = shots[current];
-  const description = language === 'en' ? screenshot.dataset.enLabel : screenshot.alt;
-  galleryImage.alt = description;
-  galleryImage.setAttribute('src', screenshot.getAttribute('src'));
-  caption.textContent = description;
-  for (const [number, button] of Array.from(pages.children).entries()) {
-    button.setAttribute('aria-pressed', String(number === current));
-  }
+function pictureLabel(index, length) {
+  return language === 'ru' ? `Скриншот ${index + 1} из ${length}` : `Screenshot ${index + 1} of ${length}`;
 }
 
-function openGallery(id) {
-  const template = document.getElementById(`${id}-gallery`);
-  shots = Array.from(template.content.querySelectorAll('img'));
-  if (!shots.length) return;
-
-  gallery.classList.toggle('full-page-gallery', id === '5gensaves');
-  galleryTitle.textContent = document.getElementById(`${id}-title`).textContent;
-  pages.replaceChildren(...shots.map((shot, index) => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'icon-button';
-    button.textContent = String(index + 1);
-    button.setAttribute('aria-label', language === 'en' ? shot.dataset.enLabel : shot.alt);
-    button.addEventListener('click', () => showShot(index));
-    return button;
-  }));
-  for (const step of steps) step.hidden = shots.length < 2;
-  pages.hidden = shots.length < 2;
-  showShot(0);
-  gallery.showModal();
+function setImage(image, src, label) {
+  if (image.getAttribute('src') !== src) image.setAttribute('src', src);
+  image.alt = label;
 }
 
-if (typeof gallery.showModal === 'function') {
-  for (const trigger of document.querySelectorAll('[data-gallery]')) {
-    trigger.hidden = false;
-    trigger.addEventListener('click', () => openGallery(trigger.dataset.gallery));
-  }
-  for (const button of steps) {
-    button.addEventListener('click', () => showShot(current + Number(button.dataset.step)));
-  }
-  gallery.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    showShot(current + (event.key === 'ArrowRight' ? 1 : -1));
-  });
-  gallery.addEventListener('click', (event) => {
-    if (event.target === gallery) {
-      const { left, right, top, bottom } = gallery.getBoundingClientRect();
-      if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
-        gallery.close();
-      }
-    }
-  });
+function renderGallery({src, title, index, length, project}) {
+  gallery.classList.toggle('full-page-gallery', project === '5gensaves');
+  galleryTitle.textContent = title;
+  const label = pictureLabel(index, length);
+  setImage(galleryImage, src, label);
+  galleryCaption.textContent = label;
+  for (const button of gallerySteps) button.hidden = length < 2;
 }
 
-const carousels = Array.from(document.querySelectorAll('[data-carousel]'), (cover) => {
-  const template = document.getElementById(`${cover.dataset.carousel}-gallery`);
-  const frames = Array.from(template.content.querySelectorAll('img'));
+function keyboardSteps(event, step) {
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+  event.preventDefault();
+  step(event.key === 'ArrowLeft' ? -1 : 1);
+}
+
+const carousels = Array.from(document.querySelectorAll('.project-card[data-project]'), (card) => {
+  const project = card.dataset.project;
+  const cover = card.querySelector('.cover');
   const image = cover.querySelector('img');
-  const count = cover.querySelector('output');
+  const count = cover.querySelector('.cover-count');
+  const enlarge = cover.querySelector('.cover-enlarge');
+  const buttons = Array.from(cover.querySelectorAll('[data-cover-step]'));
+  const fallback = [image.getAttribute('src')];
   let index = 0;
+  let frames = fallback;
 
   function refresh() {
-    const frame = frames[index];
-    const caption = language === 'en' ? frame.dataset.enLabel : frame.alt;
-    image.alt = caption;
-    image.setAttribute('src', frame.getAttribute('src'));
+    const lists = screenshots[project] ?? {};
+    const otherTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    frames = [lists[root.dataset.theme], lists[otherTheme], fallback].find((list) => list?.length);
+    index = Math.min(index, frames.length - 1);
+    const title = card.querySelector('h3').textContent;
+    const src = frames[index];
+    const label = pictureLabel(index, frames.length);
+    setImage(image, src, label);
     count.textContent = `${index + 1} / ${frames.length}`;
-    count.setAttribute('aria-label', `${caption} (${count.textContent})`);
+    count.setAttribute('aria-label', label);
+    count.hidden = frames.length < 2;
+    for (const button of buttons) button.hidden = frames.length < 2;
+    if (openCover === controller) renderGallery({src, title, index, length: frames.length, project});
   }
 
   function step(direction) {
+    if (frames.length < 2) return;
     index = (index + direction + frames.length) % frames.length;
     refresh();
   }
 
-  for (const button of cover.querySelectorAll('[data-cover-step]')) {
-    button.hidden = false;
+  const controller = {refresh, step};
+  for (const button of buttons) {
     button.addEventListener('click', () => step(Number(button.dataset.coverStep)));
   }
-  cover.addEventListener('keydown', (event) => {
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-    event.preventDefault();
-    step(event.key === 'ArrowLeft' ? -1 : 1);
+  cover.addEventListener('keydown', (event) => keyboardSteps(event, step));
+
+  if (supportsDialog) {
+    enlarge.hidden = false;
+    enlarge.addEventListener('click', () => {
+      openCover = controller;
+      refresh();
+      gallery.showModal();
+    });
+  }
+  return controller;
+});
+
+if (supportsDialog) {
+  for (const button of gallerySteps) {
+    button.addEventListener('click', () => openCover?.step(Number(button.dataset.step)));
+  }
+  gallery.addEventListener('keydown', (event) => keyboardSteps(event, (direction) => openCover?.step(direction)));
+  gallery.addEventListener('close', () => { openCover = undefined; });
+  gallery.addEventListener('click', (event) => {
+    if (event.target !== gallery) return;
+    const {left, right, top, bottom} = gallery.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      gallery.close();
+    }
   });
-
-  count.hidden = false;
-  return {refresh};
-});
-
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const coverMotion = document.querySelector('.cover-motion');
-const scrollingCover = coverMotion.closest('.cover');
-let coverPaused = reducedMotion.matches;
-
-function updateCoverMotion() {
-  const label = language === 'en'
-    ? (coverPaused ? 'Start preview scroll' : 'Pause preview scroll')
-    : (coverPaused ? 'Запустить прокрутку превью' : 'Приостановить прокрутку превью');
-  coverMotion.setAttribute('aria-label', label);
-  coverMotion.title = label;
-  scrollingCover.classList.toggle('cover-paused', coverPaused);
 }
-
-coverMotion.addEventListener('click', () => {
-  coverPaused = !coverPaused;
-  updateCoverMotion();
-});
-reducedMotion.addEventListener('change', (event) => {
-  coverPaused = event.matches;
-  updateCoverMotion();
-});
-scrollingCover.classList.add('cover-motion-ready');
-coverMotion.hidden = false;
-
-const localText = (value) => typeof value === 'string' ? value : value?.[language] || value?.ru || value?.en || '';
-
-function element(tag, content, className) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.textContent = content;
-  return node;
-}
-
-const timeline = document.querySelector('.timeline');
-const highlights = document.querySelector('.profile-highlights');
-const contacts = document.querySelector('.contact-links');
-const modelList = document.querySelector('.project-models');
 
 function colorBadge({label, tone}) {
   const badge = element('li', localText(label));
@@ -229,50 +185,70 @@ function colorBadge({label, tone}) {
   return badge;
 }
 
-function renderProfile() {
-  if (!profileData) return;
-  const { intro, experience, projects, projectModels = [], contacts: contactData } = profileData;
-  document.querySelector('#profile-role').textContent = localText(intro.role);
-  document.querySelector('#profile-intro').textContent = localText(intro.description);
-  highlights.replaceChildren(...intro.highlights.map(({value, label}) => {
-    const item = document.createElement('div');
-    item.append(element('strong', localText(value)), element('span', localText(label)));
-    return item;
-  }));
-  highlights.hidden = !intro.highlights.length;
-
+function renderExperience(experience) {
   const expanded = Array.from(timeline.children, (item) => item.querySelector('details')?.open);
   timeline.replaceChildren(...experience.map((job, index) => {
     const entry = element('li', '', 'timeline-entry');
     const company = element('div', '', 'timeline-company');
-    company.append(element('strong', localText(job.company)), element('span', localText(job.period)));
+    const companyName = localText(job.company);
+    const logo = element('span', '', 'company-logo');
+    logo.setAttribute('aria-hidden', 'true');
+    const monogram = element('span', job.monogram || companyName.slice(0, 2), 'company-monogram');
+    logo.append(monogram);
+    if (job.logo) {
+      const image = element('img', '', 'company-logo-image');
+      image.alt = '';
+      image.addEventListener('load', () => { logo.dataset.loaded = 'true'; });
+      image.src = job.logo;
+      logo.append(image);
+    }
+    const period = element('span', '', 'company-period');
+    period.append(icon('calendar'), document.createTextNode(localText(job.period)));
+    const companyText = element('div', '', 'company-text');
+    companyText.append(element('strong', companyName), period);
+    company.append(logo, companyText);
+
     const description = element('div', '', 'timeline-content');
     description.append(element('h3', localText(job.role)), element('p', localText(job.overview)));
     if (job.milestones?.length) {
       const details = document.createElement('details');
       details.open = expanded[index] ?? index === 0;
-      const list = document.createElement('ul');
-      list.replaceChildren(...job.milestones.map((milestone) => element('li', localText(milestone))));
-      details.append(element('summary', language === 'en' ? 'Key milestones' : 'Ключевые результаты'), list);
+      const summary = document.createElement('summary');
+      const label = language === 'en' ? 'Key milestones' : 'Ключевые результаты';
+      summary.append(icon('flag'), document.createTextNode(label), element('span', job.milestones.length, 'milestone-count'));
+      const list = element('ul', '', 'milestone-list');
+      for (const milestone of job.milestones) {
+        const item = document.createElement('li');
+        const check = element('span', '', 'milestone-icon');
+        check.append(icon('check'));
+        const body = document.createElement('div');
+        if (milestone.title) body.append(element('strong', localText(milestone.title)));
+        body.append(element('p', localText(milestone.description ?? milestone)));
+        item.append(check, body);
+        list.append(item);
+      }
+      details.append(summary, list);
       description.append(details);
     }
     entry.append(company, description);
     return entry;
   }));
   document.getElementById('experience').hidden = !experience.length;
+}
 
-  modelList.querySelector('ul').replaceChildren(...projectModels.map(colorBadge));
-  modelList.hidden = !projectModels.length;
-
+function renderProjects(projects) {
   for (const [id, project] of Object.entries(projects)) {
     const heading = document.getElementById(`${id}-title`);
-    const summary = heading?.nextElementSibling;
-    if (!summary?.matches('.summary')) continue;
+    const card = heading?.closest('.project-card');
+    if (!card) continue;
     heading.textContent = localText(project.name);
-    summary.textContent = localText(project.description);
+    card.querySelector('.summary').textContent = localText(project.description);
+    const development = card.querySelector('.development');
+    development.textContent = localText(project.development);
+    development.hidden = !development.textContent;
 
-    const stack = summary.nextElementSibling;
-    if (!stack?.matches('.stack') || !Array.isArray(project.technologies)) continue;
+    const stack = card.querySelector('.stack');
+    if (!Array.isArray(project.technologies)) continue;
     const techLabels = project.technologies.map(colorBadge);
     const aiLabels = [...(project.models ?? []), ...(project.agents ?? [])].map((model) => {
       const badge = element('li', '', 'ai-tag');
@@ -281,12 +257,12 @@ function renderProfile() {
     });
     stack.replaceChildren(...techLabels, ...aiLabels);
   }
+}
 
-  const contactIntro = document.querySelector('#contact-intro');
-  contactIntro.textContent = localText(contactData.description);
-  // A contact link can open a public profile or the visitor's email client.
+function renderContacts(contacts) {
+  document.querySelector('#contact-intro').textContent = localText(contacts.description);
   const links = [];
-  for (const contact of contactData.links) {
+  for (const contact of contacts.links) {
     let url;
     try {
       url = new URL(contact.url);
@@ -305,19 +281,40 @@ function renderProfile() {
     }
     links.push(link);
   }
-  contacts.replaceChildren(...links);
+  contactLinks.replaceChildren(...links);
 }
 
-fetch('content/portfolio.json')
-  .then((response) => {
-    if (!response.ok) throw new Error('Portfolio content is unavailable');
-    return response.json();
-  })
-  .then((data) => {
-    profileData = data;
-    renderProfile();
-  })
-  .catch((error) => console.warn(error));
+function renderProfile() {
+  if (!profileData) return;
+  const {intro, experience, projects, contacts} = profileData;
+  document.querySelector('#profile-role').textContent = localText(intro.role);
+  document.querySelector('#profile-intro').textContent = localText(intro.description);
+  highlights.replaceChildren(...intro.highlights.map(({value, label}) => {
+    const item = document.createElement('div');
+    item.append(element('strong', localText(value)), element('span', localText(label)));
+    return item;
+  }));
+  highlights.hidden = !intro.highlights.length;
+  renderExperience(experience);
+  renderProjects(projects);
+  renderContacts(contacts);
+}
+
+async function readJson(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`Failed to load ${path}`);
+  return response.json();
+}
+
+readJson('content/portfolio.json').then((data) => {
+  profileData = data;
+  renderProfile();
+}).catch((error) => console.warn(error));
+
+readJson('content/screenshots.json').then((data) => {
+  screenshots = data;
+  for (const carousel of carousels) carousel.refresh();
+}).catch((error) => console.warn(error));
 
 if (!reducedMotion.matches && 'IntersectionObserver' in window) {
   const reveal = new IntersectionObserver((entries) => {
@@ -336,4 +333,3 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
 
 setLanguage(language);
 preferences.hidden = false;
-filters.hidden = false;

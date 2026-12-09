@@ -61,22 +61,48 @@
       },
       "milestones": [
         {
-          "ru": "Май 2025 · Запустил со стороны ИТ депозитарную систему собственной разработки. Команды провели миграцию и вывели систему в промышленную эксплуатацию.",
-          "en": "May 2025 · Led the IT launch of an in-house depository system, including migration and transition to production."
+          "title": {
+            "ru": "Запуск новой депозитарной системы",
+            "en": "New depository system launch"
+          },
+          "description": {
+            "ru": "Май 2025 · Запустил со стороны ИТ депозитарную систему собственной разработки. Команды провели миграцию и вывели систему в промышленную эксплуатацию.",
+            "en": "May 2025 · Led the IT launch of an in-house depository system, including migration and transition to production."
+          }
         },
         {
-          "ru": "2026 · Перевёл клиентские процессы на новую платформу, организовал автоматизацию корпоративных действий и расчёта комиссий.",
-          "en": "2026 · Moved client processes onto the new platform and led automation of corporate actions and fee calculations."
+          "title": {
+            "ru": "Миграция клиентских процессов",
+            "en": "Client process migration"
+          },
+          "description": {
+            "ru": "2026 · Перевёл клиентские процессы на новую платформу, организовал автоматизацию корпоративных действий и расчёта комиссий.",
+            "en": "2026 · Moved client processes onto the new platform and led automation of corporate actions and fee calculations."
+          }
         },
         {
-          "ru": "Сентябрь 2026 · Команды запустили интеграцию с МОСТ НРД для быстрых переводов Me2Me.",
-          "en": "Sep 2026 · Teams launched an integration with NSD’s MOST service for fast Me2Me transfers."
+          "title": {
+            "ru": "Интеграция с МОСТ НРД",
+            "en": "NSD MOST integration"
+          },
+          "description": {
+            "ru": "Сентябрь 2026 · Команды запустили интеграцию с МОСТ НРД для быстрых переводов Me2Me.",
+            "en": "Sep 2026 · Teams launched an integration with NSD’s MOST service for fast Me2Me transfers."
+          }
         },
         {
-          "ru": "Результаты работы ИИ-помощника используются в производственных поставках команд стрима.",
-          "en": "The stream’s teams use AI-assisted development output in production releases."
+          "title": {
+            "ru": "AI в производственных поставках",
+            "en": "AI-assisted production delivery"
+          },
+          "description": {
+            "ru": "Результаты работы ИИ-помощника используются в производственных поставках команд стрима.",
+            "en": "The stream’s teams use AI-assisted development output in production releases."
+          }
         }
-      ]
+      ],
+      "monogram": "ВТБ",
+      "logo": "assets/logos/vtb.png"
     },
     {
       "company": {
@@ -97,18 +123,38 @@
       },
       "milestones": [
         {
-          "ru": "Внедрил систему исполнения моделей, регулярный мониторинг клиентов и триггерные предодобренные предложения.",
-          "en": "Introduced a model execution system, ongoing client monitoring and trigger-based preapproved offers."
+          "title": {
+            "ru": "Развитие риск-систем",
+            "en": "Risk systems delivery"
+          },
+          "description": {
+            "ru": "Внедрил систему исполнения моделей, регулярный мониторинг клиентов и триггерные предодобренные предложения.",
+            "en": "Introduced a model execution system, ongoing client monitoring and trigger-based preapproved offers."
+          }
         },
         {
-          "ru": "Довёл до завершения миграцию SAS OperRisk и модернизацию интеграционных шин и движка риск-стратегий.",
-          "en": "Completed the SAS OperRisk migration and upgrades to the integration buses and risk decision engine."
+          "title": {
+            "ru": "Миграция и модернизация",
+            "en": "Migration and modernization"
+          },
+          "description": {
+            "ru": "Довёл до завершения миграцию SAS OperRisk и модернизацию интеграционных шин и движка риск-стратегий.",
+            "en": "Completed the SAS OperRisk migration and upgrades to the integration buses and risk decision engine."
+          }
         },
         {
-          "ru": "95% · Годовая удовлетворённость бизнес-заказчика. Призёр Alfa-award 2022 за ИТ-проекты.",
-          "en": "95% · Annual business stakeholder satisfaction. Alfa-award 2022 honoree for IT projects."
+          "title": {
+            "ru": "95% удовлетворённости заказчика",
+            "en": "95% stakeholder satisfaction"
+          },
+          "description": {
+            "ru": "95% · Годовая удовлетворённость бизнес-заказчика. Призёр Alfa-award 2022 за ИТ-проекты.",
+            "en": "95% · Annual business stakeholder satisfaction. Alfa-award 2022 honoree for IT projects."
+          }
         }
-      ]
+      ],
+      "monogram": "А",
+      "logo": "assets/logos/alfa-bank.png"
     },
     {
       "company": {
@@ -129,14 +175,28 @@
       },
       "milestones": [
         {
-          "ru": "Реализовал несколько десятков проектов совокупным бюджетом свыше 30 млн ₽.",
-          "en": "Delivered dozens of projects with a combined budget above RUB 30 million."
+          "title": {
+            "ru": "Портфель свыше 30 млн ₽",
+            "en": "Portfolio above RUB 30 million"
+          },
+          "description": {
+            "ru": "Реализовал несколько десятков проектов совокупным бюджетом свыше 30 млн ₽.",
+            "en": "Delivered dozens of projects with a combined budget above RUB 30 million."
+          }
         },
         {
-          "ru": "Выстроил процесс нагрузочного тестирования от оценки запроса до приёмки и сформировал самостоятельную команду экспертов.",
-          "en": "Established the performance testing process from intake to acceptance and built a team that could run it independently."
+          "title": {
+            "ru": "Практика нагрузочного тестирования",
+            "en": "Performance testing practice"
+          },
+          "description": {
+            "ru": "Выстроил процесс нагрузочного тестирования от оценки запроса до приёмки и сформировал самостоятельную команду экспертов.",
+            "en": "Established the performance testing process from intake to acceptance and built a team that could run it independently."
+          }
         }
-      ]
+      ],
+      "monogram": "NF",
+      "logo": "assets/logos/neoflex.png"
     },
     {
       "company": {
@@ -157,10 +217,18 @@
       },
       "milestones": [
         {
-          "ru": "Проекты охватывали продажи, страховой учёт, архитектурные изменения и интеграции с внешними платформами.",
-          "en": "The projects covered sales, policy administration, architecture changes and external integrations."
+          "title": {
+            "ru": "Развитие страховых систем",
+            "en": "Insurance systems delivery"
+          },
+          "description": {
+            "ru": "Проекты охватывали продажи, страховой учёт, архитектурные изменения и интеграции с внешними платформами.",
+            "en": "The projects covered sales, policy administration, architecture changes and external integrations."
+          }
         }
-      ]
+      ],
+      "monogram": "РС",
+      "logo": "assets/logos/renaissance.png"
     },
     {
       "company": {
@@ -181,10 +249,17 @@
       },
       "milestones": [
         {
-          "ru": "В числе запусков — портал городского центра хранения данных, трансляция с участков на выборах мэра Москвы и видеоконсультации для оператора связи.",
-          "en": "Launches included a city data center portal, live video coverage of the Moscow mayoral election and video consultations for a telecom operator."
+          "title": {
+            "ru": "Городские и операторские запуски",
+            "en": "City and telecom launches"
+          },
+          "description": {
+            "ru": "В числе запусков — портал городского центра хранения данных, трансляция с участков на выборах мэра Москвы и видеоконсультации для оператора связи.",
+            "en": "Launches included a city data center portal, live video coverage of the Moscow mayoral election and video consultations for a telecom operator."
+          }
         }
-      ]
+      ],
+      "monogram": "NT"
     },
     {
       "company": {
@@ -203,7 +278,20 @@
         "ru": "Участвовал в запуске регионального филиала, затем отвечал за ИТ и биллинг, взаимодействие с центральной командой и поставщиками.",
         "en": "Helped launch a regional branch, then managed its IT and billing operations and worked with headquarters and vendors."
       },
-      "milestones": []
+      "milestones": [
+        {
+          "title": {
+            "ru": "Запуск регионального филиала",
+            "en": "Regional branch launch"
+          },
+          "description": {
+            "ru": "Запустил региональные ИТ- и биллинговые процессы во взаимодействии с центральной функцией и поставщиками.",
+            "en": "Set up regional IT and billing processes in collaboration with headquarters and vendors."
+          }
+        }
+      ],
+      "monogram": "T2",
+      "logo": "assets/logos/tele2.png"
     }
   ],
   "projects": {
@@ -213,8 +301,8 @@
         "en": "ColaBike"
       },
       "description": {
-        "ru": "Соцсеть для велосипедистов: личный велогараж, лента, покатушки и GPX-маршруты. Веб-версия и нативное приложение.",
-        "en": "A social network for cyclists with a personal bike garage, feed, group rides and GPX routes. Includes a web app and a native Android client."
+        "ru": "Место для тех, кто катается: собрать свой велогараж, найти компанию на покатушку, поделиться маршрутом и сохранить историю поездок. Сервис доступен в вебе и на Android.",
+        "en": "A home for cyclists to build a bike garage, find people to ride with, share routes and keep a riding log. Available on the web and Android."
       },
       "technologies": [
         {
@@ -234,7 +322,11 @@
           "tone": "green"
         }
       ],
-      "models": []
+      "models": [],
+      "development": {
+        "ru": "Веб-приложение на Next.js и PostgreSQL хранит профили, велосипеды и маршруты. Нативный клиент на Kotlin и Jetpack Compose работает через версионированный API. CI проверяет типы, HTTP-сценарии и контракт с Android.",
+        "en": "Next.js and PostgreSQL back the web app’s profiles, bikes and routes. A native Kotlin and Jetpack Compose client uses a versioned API. CI checks types, HTTP scenarios and the Android API contract."
+      }
     },
     "mgo": {
       "name": {
@@ -242,8 +334,8 @@
         "en": "MGO"
       },
       "description": {
-        "ru": "Java ME, Symbian и N-Gage в браузере: оригинальный вид телефонов, библиотека игр и сохранения на своём сервере.",
-        "en": "Java ME, Symbian and N-Gage in the browser, with faithful handset skins, a game library and saves on your own server."
+        "ru": "Мобильные игры эпохи Java ME, Symbian и N-Gage в браузере, с узнаваемыми корпусами и управлением оригинальных телефонов. Библиотека и сохранения остаются на собственном сервере пользователя.",
+        "en": "Play Java ME, Symbian and N-Gage games in a browser with recognizable handset skins and original controls. The library and saves stay on the user’s own server."
       },
       "technologies": [
         {
@@ -263,7 +355,11 @@
           "tone": "blue"
         }
       ],
-      "models": []
+      "models": [],
+      "development": {
+        "ru": "React-интерфейс и API на Fastify разделены с рантаймами эмуляции. Сборка Docker Compose рассчитана на локальное развёртывание. В проекте есть проверки совместимости браузерного плеера, профилей устройств и сохранений.",
+        "en": "The React interface and Fastify API are separate from the emulation runtimes. Docker Compose packages the app for self-hosting, with compatibility checks for the browser player, device profiles and saves."
+      }
     },
     "mayakina": {
       "name": {
@@ -271,8 +367,8 @@
         "en": "Mayakina"
       },
       "description": {
-        "ru": "Сайт дизайн-студии с портфолио интерьерных проектов.",
-        "en": "A design studio website featuring its interior design portfolio."
+        "ru": "Портфолио дизайн-студии Ксении Маякиной. Посетитель может познакомиться с работами и стилем студии до первой встречи.",
+        "en": "A portfolio for Ksenia Mayakina’s interior design studio, giving prospective clients a way to explore its work and style before an initial consultation."
       },
       "technologies": [
         {
@@ -288,7 +384,11 @@
           "tone": "green"
         }
       ],
-      "models": []
+      "models": [],
+      "development": {
+        "ru": "Сайт работает на Grav CMS. Страницы и материалы хранятся в файловой структуре, а Twig-шаблоны отвечают за представление проектов и сайта студии.",
+        "en": "The site runs on Grav CMS. Pages and media are file-based, with Twig templates rendering the studio site and project pages."
+      }
     },
     "5gensaves": {
       "name": {
@@ -296,8 +396,8 @@
         "en": "5GenSaves"
       },
       "description": {
-        "ru": "Архив сохранений Nintendo 64 и PlayStation 1 для флеш-картриджей EverDrive и SummerCart64, FPGA-консоли Analogue 3D и MemCard PRO.",
-        "en": "A Nintendo 64 and PlayStation 1 save archive for EverDrive and SummerCart64 flash carts, the Analogue 3D FPGA console and MemCard PRO."
+        "ru": "Архив готовых сохранений Nintendo 64 и PlayStation 1. Игрок может выбрать прогресс для своей игры и сразу скачать совместимый пакет для флеш-картриджа, FPGA-консоли или карты памяти.",
+        "en": "A ready-to-use Nintendo 64 and PlayStation 1 save archive. Players can pick a game and progress point, then download a package for a supported flash cart, FPGA console or memory card."
       },
       "technologies": [
         {
@@ -313,7 +413,11 @@
           "tone": "violet"
         }
       ],
-      "models": []
+      "models": [],
+      "development": {
+        "ru": "Каталог собирается из исходных данных Python-скриптами. JavaScript-интерфейс показывает варианты сохранений по устройствам. CI проверяет каталог и браузерные сценарии, а статическая сборка публикуется на GitHub Pages.",
+        "en": "Python scripts generate the catalog from source data. The JavaScript interface presents downloads by device. CI validates catalog data and browser flows, then publishes the static build to GitHub Pages."
+      }
     },
     "id52mod": {
       "name": {
@@ -321,8 +425,8 @@
         "en": "ID52Mod"
       },
       "description": {
-        "ru": "Модификация прошивки Icom ID‑52A/E: русский перевод, обновлённый интерфейс и функции для повседневной работы.",
-        "en": "A firmware mod for the Icom ID‑52A/E with Russian localization, an updated interface and quality-of-life features."
+        "ru": "Русская локализация и обновлённый интерфейс портативного Icom ID‑52A/E. Проект добавляет более читаемые темы и небольшие улучшения для повседневной работы с рацией.",
+        "en": "Russian localization and a refreshed interface for the Icom ID‑52A/E handheld radio, with more legible themes and improvements for everyday use."
       },
       "technologies": [
         {
@@ -344,7 +448,11 @@
           "ru": "Codex · ревью",
           "en": "Codex · review"
         }
-      ]
+      ],
+      "development": {
+        "ru": "Исследование штатной прошивки отделено от сборки пользовательского выпуска. Инструменты на Python помогают собирать и проверять релизы, а веб-сборщик выполняет локальную обработку в браузере.",
+        "en": "Research on the stock firmware is separate from assembling a user release. Python tooling supports release preparation and validation, while the web builder processes files locally in the browser."
+      }
     },
     "symbian": {
       "name": {
@@ -352,8 +460,8 @@
         "en": "YESKIA / SymPort"
       },
       "description": {
-        "ru": "Современные инструменты для Nokia на Symbian S60: работа с файлами, контактами, приложениями и резервными копиями.",
-        "en": "Modern tools for Symbian S60 Nokia phones, covering files, contacts, apps and backups."
+        "ru": "Рабочее пространство для владельцев устройств Nokia на Symbian S60. Оно упрощает повседневную работу с файлами, контактами, приложениями и резервными копиями старых телефонов.",
+        "en": "A workspace for Nokia Symbian S60 owners that makes it easier to work with legacy phones, including files, contacts, applications and backups."
       },
       "technologies": [
         {
@@ -373,7 +481,11 @@
           "tone": "blue"
         }
       ],
-      "models": []
+      "models": [],
+      "development": {
+        "ru": "YESKIA реализован как десктопное приложение на Tauri, Rust и React. Веб-пространство SymPort использует React и Python-бэкенд. Разные транспорты и модели устройств проверяются отдельно.",
+        "en": "YESKIA is a Tauri desktop app built with Rust and React. SymPort is a React workspace with a Python backend. Device models and transport options are checked separately."
+      }
     }
   },
   "contacts": {
@@ -390,27 +502,5 @@
         "url": "https://github.com/grayhex"
       }
     ]
-  },
-  "projectModels": [
-    {
-      "label": "Codex Sol 6.1",
-      "tone": "blue"
-    },
-    {
-      "label": "Codex Sol 6.2",
-      "tone": "blue"
-    },
-    {
-      "label": "Astra 6.1",
-      "tone": "violet"
-    },
-    {
-      "label": "Neon 5",
-      "tone": "cyan"
-    },
-    {
-      "label": "Opus 5.5",
-      "tone": "amber"
-    }
-  ]
+  }
 }
