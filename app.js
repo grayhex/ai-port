@@ -254,8 +254,75 @@ function colorBadge({label, tone}) {
   return badge;
 }
 
+const workObserver = !reducedMotion.matches && 'IntersectionObserver' in window
+  ? new IntersectionObserver((entries, observer) => {
+    for (const {target, isIntersecting} of entries) {
+      if (!isIntersecting) continue;
+      target.classList.add('work-metric-visible');
+      observer.unobserve(target);
+    }
+  }, {threshold: 0.4}) : null;
+
+function workChart(points, kind, format) {
+  const chart = element('div', '', 'work-chart');
+  const maximum = Math.max(1, ...points.map(({value}) => value));
+  const list = element('ul', '', 'work-chart-points');
+  list.style.setProperty('--point-count', points.length);
+  if (kind === 'line') {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const line = document.createElementNS(svg.namespaceURI, 'polyline');
+    svg.setAttribute('viewBox', `0 0 ${points.length * 32} 40`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    line.setAttribute('pathLength', '1');
+    line.setAttribute('points', points.map(({value}, i) => `${i * 32 + 16},${36 - value / maximum * 32}`).join(' '));
+    svg.append(line);
+    chart.append(svg);
+  }
+  for (const point of points) {
+    const item = document.createElement('li');
+    if (kind === 'bars') {
+      const bar = element('span', '', 'work-bar');
+      bar.setAttribute('aria-hidden', 'true');
+      bar.style.setProperty('--bar-height', `${point.value / maximum * 100}%`);
+      item.append(bar);
+    }
+    item.append(element('strong', format.format(point.value)), element('span', localText(point.label), 'work-point-label'));
+    list.append(item);
+  }
+  chart.append(list);
+  return chart;
+}
+
+function workMetric(metric, format) {
+  const item = element('li', '', 'work-metric');
+  item.dataset.tone = metric.tone || '';
+  item.dataset.kind = metric.kind;
+  const heading = element('div', '', 'work-metric-heading');
+  const copy = element('div', '', 'work-metric-copy');
+  const value = metric.kind === 'ring' ? format.format(metric.percent) + '%' : localText(metric.value);
+  if (value) copy.append(element('strong', value, 'work-metric-value'));
+  copy.append(element('span', localText(metric.label), 'work-metric-label'));
+  heading.append(copy);
+  if (metric.icon || metric.kind === 'ring') {
+    const graphic = element('span', '', metric.kind === 'ring' ? 'work-metric-ring' : 'work-metric-icon');
+    if (metric.kind === 'ring') graphic.style.setProperty('--target-progress', `${metric.percent}%`);
+    graphic.setAttribute('aria-hidden', 'true');
+    if (metric.icon) graphic.append(icon(metric.icon));
+    heading.append(graphic);
+  }
+  item.append(heading);
+  if (['bars', 'line'].includes(metric.kind) && metric.points?.length) {
+    item.append(workChart(metric.points, metric.kind, format));
+  }
+  workObserver?.observe(item);
+  return item;
+}
+
 function renderExperience(experience) {
   const expanded = Array.from(timeline.children, (item) => item.querySelector('details')?.open);
+  for (const item of timeline.querySelectorAll('.work-metric')) workObserver?.unobserve(item);
+  const numberFormat = new Intl.NumberFormat(language);
   timeline.replaceChildren(...experience.map((job, index) => {
     const entry = element('li', '', 'timeline-entry');
     const company = element('div', '', 'timeline-company');
@@ -276,30 +343,38 @@ function renderExperience(experience) {
     const companyText = element('div', '', 'company-text');
     companyText.append(element('strong', companyName), period);
     company.append(logo, companyText);
+    const sidebar = element('div', '', 'timeline-sidebar');
+    sidebar.append(company);
+    if (job.metrics?.length) {
+      const metrics = element('ul', '', 'work-metrics');
+      metrics.setAttribute('aria-label', language === 'en' ? 'Role in numbers' : 'Работа в цифрах');
+      metrics.append(...job.metrics.map((metric) => workMetric(metric, numberFormat)));
+      sidebar.append(metrics);
+    }
 
     const description = element('div', '', 'timeline-content');
     description.append(element('h3', localText(job.role)), element('p', localText(job.overview)));
     if (job.milestones?.length) {
       const details = document.createElement('details');
-      details.open = expanded[index] ?? index === 0;
+      details.open = expanded[index] ?? true;
       const summary = document.createElement('summary');
       const label = language === 'en' ? 'Key milestones' : 'Ключевые результаты';
       summary.append(icon('flag'), document.createTextNode(label), element('span', job.milestones.length, 'milestone-count'));
       const list = element('ul', '', 'milestone-list');
       for (const milestone of job.milestones) {
         const item = document.createElement('li');
-        const check = element('span', '', 'milestone-icon');
-        check.append(icon('check'));
+        const graphic = element('span', '', 'milestone-icon');
+        graphic.append(icon(milestone.icon || 'check'));
         const body = document.createElement('div');
         if (milestone.title) body.append(element('strong', localText(milestone.title)));
         body.append(element('p', localText(milestone.description ?? milestone)));
-        item.append(check, body);
+        item.append(graphic, body);
         list.append(item);
       }
       details.append(summary, list);
       description.append(details);
     }
-    entry.append(company, description);
+    entry.append(sidebar, description);
     return entry;
   }));
 }

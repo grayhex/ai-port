@@ -8,6 +8,11 @@ const tones = {
   '': 'Нейтральный', violet: 'Фиолетовый', blue: 'Синий', cyan: 'Бирюзовый',
   green: 'Зелёный', amber: 'Янтарный', rose: 'Розовый',
 };
+const workIcons = {
+  calendar: 'Календарь', people: 'Команда', target: 'Цель', trend: 'График', wallet: 'Бюджет',
+  flag: 'Этап', check: 'Галочка', layers: 'Интеграция', box: 'Продукт', bot: 'AI',
+};
+const metricKinds = {number: 'Крупная цифра или текст', ring: 'Процентное кольцо', bars: 'Столбцы', line: 'Линейный график'};
 const bytesPerImage = 8 * 1024 * 1024;
 const acceptedFiles = 'image/png,image/jpeg,image/webp';
 let section = 'projects';
@@ -97,6 +102,22 @@ function choice(label, value, options, update, editsContent = true) {
     if (editsContent) markChanged();
   });
   field.append(node('span', label), select);
+  return field;
+}
+
+function numberField(label, value, maximum, update) {
+  const field = node('label', '', 'field');
+  const input = node('input');
+  input.type = 'number';
+  input.min = 0;
+  input.max = maximum;
+  input.step = 'any';
+  input.value = value ?? '';
+  input.addEventListener('input', () => {
+    update(input.value === '' ? null : input.valueAsNumber);
+    markChanged();
+  });
+  field.append(node('span', label), input);
   return field;
 }
 
@@ -339,6 +360,32 @@ function aboutFields(container) {
     }, 'Добавить показатель'));
 }
 
+function experienceMetrics(job) {
+  return listEditor('Работа в цифрах', job.metrics ??= [], () => ({kind: 'number', value: {}, label: {}}), (metric) => {
+    const fields = [
+      choice('Вид показателя', metric.kind, metricKinds, (kind) => {
+        metric.kind = kind;
+        render();
+      }),
+      bilingual(metric, 'label', 'Подпись показателя'),
+      choice('Цветовой акцент', metric.tone, tones, (tone) => { metric.tone = tone; }),
+      choice('Иконка', metric.icon, {'': 'Без иконки', ...workIcons}, (value) => { metric.icon = value; }),
+    ];
+    if (metric.kind === 'ring') {
+      fields.push(numberField('Процент (0–100)', metric.percent, 100, (value) => { metric.percent = value; }));
+    } else {
+      fields.push(bilingual(metric, 'value', metric.kind === 'number' ? 'Цифра или текст' : 'Крупная цифра или текст (необязательно)'));
+    }
+    if (metric.kind === 'bars' || metric.kind === 'line') {
+      fields.push(listEditor('Данные графика', metric.points ??= [], () => ({label: {}, value: null}), (point) => [
+        bilingual(point, 'label', 'Подпись точки'),
+        numberField('Значение', point.value, 1e12, (value) => { point.value = value; }),
+      ], 'Добавить точку'));
+    }
+    return fields;
+  }, 'Добавить показатель');
+}
+
 function experienceFields(container) {
   const list = state.profile.experience;
   list.forEach((job, index) => {
@@ -365,9 +412,10 @@ function experienceFields(container) {
       markChanged();
       render();
     }, 'delete'));
-    panel.append(logos,
+    panel.append(logos, experienceMetrics(job),
       listEditor('Достижения', job.milestones, () => ({title: {}, description: {}}), (item) => [
         bilingual(item, 'title', 'Заголовок'), bilingual(item, 'description', 'Результат', true),
+        choice('Иконка достижения', item.icon || 'check', workIcons, (value) => { item.icon = value; }),
       ], 'Добавить достижение'),
       controls(list, index, () => { markChanged(); render(); }));
     container.append(panel);

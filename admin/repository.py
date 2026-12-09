@@ -25,6 +25,8 @@ REVISION = re.compile(r"[0-9a-f]{40}")
 PROJECT_ID = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 TONES = {"violet", "blue", "cyan", "green", "amber", "rose"}
 HIGHLIGHT_MOTIONS = ("none", "lift", "pulse", "tilt")
+WORK_ICONS = ("", "calendar", "people", "target", "trend", "wallet", "flag", "check", "layers", "box", "bot")
+WORK_METRIC_KINDS = ("number", "ring", "bars", "line")
 MAX_IMAGE = 8 * 1024 * 1024
 
 
@@ -48,13 +50,13 @@ def record(value, field):
     return value
 
 
-def bilingual(value, field, required=False):
+def bilingual(value, field, required=False, max_length=8000):
     if isinstance(value, str):
         value = {"ru": value, "en": value}
     item = record(value, field)
     texts = [item.get(lang, "") for lang in ("ru", "en")]
-    if any(not isinstance(text, str) or len(text) > 8000 for text in texts):
-        raise InvalidEdit(f"{field}: допустим текст до 8000 символов.")
+    if any(not isinstance(text, str) or len(text) > max_length for text in texts):
+        raise InvalidEdit(f"{field}: допустим текст до {max_length} символов.")
     if required and not any(text.strip() for text in texts):
         raise InvalidEdit(f"Заполните поле «{field}» хотя бы на одном языке.")
 
@@ -74,6 +76,33 @@ def validate_links(value, field, direct=False):
             raise InvalidEdit(f"{field}: недопустимый адрес.") from error
         if parsed.scheme not in allowed or (parsed.scheme == "https" and not valid_host) or not (parsed.netloc or parsed.path):
             raise InvalidEdit(f"{field}: допустимы адреса " + ("https://, mailto: и tel:." if direct else "https://."))
+
+
+def validate_work_metrics(metrics):
+    for metric in array(metrics, "Показатели работы", 6):
+        metric = record(metric, "Показатель работы")
+        kind = metric.get("kind")
+        if kind not in WORK_METRIC_KINDS:
+            raise InvalidEdit("Выберите вид показателя работы.")
+        if metric.get("tone", "") not in (*TONES, "") or metric.get("icon", "") not in WORK_ICONS:
+            raise InvalidEdit("Выберите цвет и иконку показателя из списка.")
+        bilingual(metric.get("label"), "Подпись показателя работы", required=True, max_length=80)
+        if kind == "ring":
+            percent = metric.get("percent")
+            if type(percent) not in (int, float) or not 0 <= percent <= 100:
+                raise InvalidEdit("Укажите процент от 0 до 100.")
+        else:
+            bilingual(metric.get("value", {}), "Цифра или текст показателя", required=kind == "number", max_length=48)
+        if kind in ("bars", "line"):
+            points = array(metric.get("points", []), "Точки графика", 8)
+            if len(points) < 2:
+                raise InvalidEdit("Добавьте минимум две точки графика.")
+            for point in points:
+                point = record(point, "Точка графика")
+                bilingual(point.get("label"), "Подпись точки", required=True, max_length=32)
+                value = point.get("value")
+                if type(value) not in (int, float) or not 0 <= value <= 1e12:
+                    raise InvalidEdit("Укажите неотрицательное значение точки до 1 трлн.")
 
 
 def validate_profile(profile, project_keys, existing_logos, existing_portraits, existing_highlight_icons):
@@ -132,8 +161,11 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits, 
             raise InvalidEdit("Монограмма компании должна содержать до 8 символов.")
         if job.get("logo") and job["logo"] not in existing_logos:
             raise InvalidEdit("Выберите логотип или загрузите новый файл.")
+        validate_work_metrics(job.get("metrics", []))
         for item in array(job.get("milestones", []), "Достижения"):
             item = record(item, "Достижение")
+            if item.get("icon", "") not in WORK_ICONS:
+                raise InvalidEdit("Выберите иконку достижения из списка.")
             bilingual(item.get("title"), "Заголовок достижения", required=True)
             bilingual(item.get("description"), "Описание достижения")
     contacts = record(profile.get("contacts"), "Контакты")

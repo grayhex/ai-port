@@ -119,7 +119,8 @@
           "description": {
             "ru": "Май 2025 · Запустил со стороны ИТ депозитарную систему собственной разработки. Команды провели миграцию и вывели систему в промышленную эксплуатацию.",
             "en": "May 2025 · Led the IT launch of an in-house depository system, including migration and transition to production."
-          }
+          },
+          "icon": "flag"
         },
         {
           "title": {
@@ -129,7 +130,8 @@
           "description": {
             "ru": "2026 · Перевёл клиентские процессы на новую платформу, организовал автоматизацию корпоративных действий и расчёта комиссий.",
             "en": "2026 · Moved client processes onto the new platform and led automation of corporate actions and fee calculations."
-          }
+          },
+          "icon": "layers"
         },
         {
           "title": {
@@ -139,7 +141,8 @@
           "description": {
             "ru": "Сентябрь 2026 · Команды запустили интеграцию с МОСТ НРД для быстрых переводов Me2Me.",
             "en": "Sep 2026 · Teams launched an integration with NSD’s MOST service for fast Me2Me transfers."
-          }
+          },
+          "icon": "layers"
         },
         {
           "title": {
@@ -149,11 +152,56 @@
           "description": {
             "ru": "Результаты работы ИИ-помощника используются в производственных поставках команд стрима.",
             "en": "The stream’s teams use AI-assisted development output in production releases."
-          }
+          },
+          "icon": "bot"
         }
       ],
       "monogram": "ВТБ",
-      "logo": "assets/logos/vtb.png"
+      "logo": "assets/logos/vtb.png",
+      "metrics": [
+        {
+          "kind": "number",
+          "value": {
+            "ru": "2+ года",
+            "en": "2+ years"
+          },
+          "label": {
+            "ru": "В компании",
+            "en": "With the company"
+          },
+          "icon": "calendar",
+          "tone": "violet"
+        },
+        {
+          "kind": "bars",
+          "value": {
+            "ru": "8–12",
+            "en": "8–12"
+          },
+          "label": {
+            "ru": "Команд в стриме",
+            "en": "Teams in the stream"
+          },
+          "icon": "people",
+          "tone": "cyan",
+          "points": [
+            {
+              "value": 8,
+              "label": {
+                "ru": "От",
+                "en": "From"
+              }
+            },
+            {
+              "value": 12,
+              "label": {
+                "ru": "До",
+                "en": "To"
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "company": {
@@ -181,7 +229,8 @@
           "description": {
             "ru": "Внедрил систему исполнения моделей, регулярный мониторинг клиентов и триггерные предодобренные предложения.",
             "en": "Introduced a model execution system, ongoing client monitoring and trigger-based preapproved offers."
-          }
+          },
+          "icon": "trend"
         },
         {
           "title": {
@@ -191,7 +240,8 @@
           "description": {
             "ru": "Довёл до завершения миграцию SAS OperRisk и модернизацию интеграционных шин и движка риск-стратегий.",
             "en": "Completed the SAS OperRisk migration and upgrades to the integration buses and risk decision engine."
-          }
+          },
+          "icon": "layers"
         },
         {
           "title": {
@@ -201,11 +251,37 @@
           "description": {
             "ru": "95% · Годовая удовлетворённость бизнес-заказчика. Призёр Alfa-award 2022 за ИТ-проекты.",
             "en": "95% · Annual business stakeholder satisfaction. Alfa-award 2022 honoree for IT projects."
-          }
+          },
+          "icon": "target"
         }
       ],
       "monogram": "А",
-      "logo": "assets/logos/alfa-bank.png"
+      "logo": "assets/logos/alfa-bank.png",
+      "metrics": [
+        {
+          "kind": "number",
+          "value": {
+            "ru": "4 г. 3 мес.",
+            "en": "4 yr 3 mo"
+          },
+          "label": {
+            "ru": "В компании",
+            "en": "With the company"
+          },
+          "icon": "calendar",
+          "tone": "violet"
+        },
+        {
+          "kind": "ring",
+          "percent": 95,
+          "label": {
+            "ru": "Удовлетворённость заказчика",
+            "en": "Stakeholder satisfaction"
+          },
+          "icon": "target",
+          "tone": "rose"
+        }
+      ]
     },
     {
       "company": {
@@ -233,7 +309,8 @@
           "description": {
             "ru": "Реализовал несколько десятков проектов совокупным бюджетом свыше 30 млн ₽.",
             "en": "Delivered dozens of projects with a combined budget above RUB 30 million."
-          }
+          },
+          "icon": "wallet"
         },
         {
           "title": {
@@ -243,11 +320,40 @@
           "description": {
             "ru": "Выстроил процесс нагрузочного тестирования от оценки запроса до приёмки и сформировал самостоятельную команду экспертов.",
             "en": "Established the performance testing process from intake to acceptance and built a team that could run it independently."
-          }
+          },
+          "icon": "trend"
         }
       ],
       "monogram": "NF",
-      "logo": "assets/logos/neoflex.png"
+      "logo": "assets/logos/neoflex.png",
+      "metrics": [
+        {
+          "kind": "number",
+          "value": {
+            "ru": "3 года",
+            "en": "3 years"
+          },
+          "label": {
+            "ru": "В компании",
+            "en": "With the company"
+          },
+          "icon": "calendar",
+          "tone": "violet"
+        },
+        {
+          "kind": "number",
+          "value": {
+            "ru": "30+ млн ₽",
+            "en": "₽30M+"
+          },
+          "label": {
+            "ru": "Бюджет портфеля",
+            "en": "Portfolio budget"
+          },
+          "icon": "wallet",
+          "tone": "amber"
+        }
+      ]
     },
     {
       "company": {
@@ -275,11 +381,40 @@
           "description": {
             "ru": "Проекты охватывали продажи, страховой учёт, архитектурные изменения и интеграции с внешними платформами.",
             "en": "The projects covered sales, policy administration, architecture changes and external integrations."
-          }
+          },
+          "icon": "box"
         }
       ],
       "monogram": "РС",
-      "logo": "assets/logos/renaissance.png"
+      "logo": "assets/logos/renaissance.png",
+      "metrics": [
+        {
+          "kind": "number",
+          "value": {
+            "ru": "1 г. 7 мес.",
+            "en": "1 yr 7 mo"
+          },
+          "label": {
+            "ru": "В компании",
+            "en": "With the company"
+          },
+          "icon": "calendar",
+          "tone": "violet"
+        },
+        {
+          "kind": "number",
+          "value": {
+            "ru": "≈50",
+            "en": "≈50"
+          },
+          "label": {
+            "ru": "Человек в проектных командах",
+            "en": "People across project teams"
+          },
+          "icon": "people",
+          "tone": "green"
+        }
+      ]
     },
     {
       "company": {
@@ -307,10 +442,26 @@
           "description": {
             "ru": "В числе запусков — портал городского центра хранения данных, трансляция с участков на выборах мэра Москвы и видеоконсультации для оператора связи.",
             "en": "Launches included a city data center portal, live video coverage of the Moscow mayoral election and video consultations for a telecom operator."
-          }
+          },
+          "icon": "flag"
         }
       ],
-      "monogram": "NT"
+      "monogram": "NT",
+      "metrics": [
+        {
+          "kind": "number",
+          "value": {
+            "ru": "1 г. 9 мес.",
+            "en": "1 yr 9 mo"
+          },
+          "label": {
+            "ru": "В компании",
+            "en": "With the company"
+          },
+          "icon": "calendar",
+          "tone": "violet"
+        }
+      ]
     },
     {
       "company": {
@@ -338,11 +489,27 @@
           "description": {
             "ru": "Запустил региональные ИТ- и биллинговые процессы во взаимодействии с центральной функцией и поставщиками.",
             "en": "Set up regional IT and billing processes in collaboration with headquarters and vendors."
-          }
+          },
+          "icon": "flag"
         }
       ],
       "monogram": "T2",
-      "logo": "assets/logos/tele2.png"
+      "logo": "assets/logos/tele2.png",
+      "metrics": [
+        {
+          "kind": "number",
+          "value": {
+            "ru": "4 г. 5 мес.",
+            "en": "4 yr 5 mo"
+          },
+          "label": {
+            "ru": "В компании",
+            "en": "With the company"
+          },
+          "icon": "calendar",
+          "tone": "violet"
+        }
+      ]
     }
   ],
   "projects": {

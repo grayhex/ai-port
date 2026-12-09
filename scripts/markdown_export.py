@@ -44,6 +44,15 @@ def write_exports(destination: Path, profile: dict, resume: str | None):
         for job in profile["experience"]:
             output.extend(["", f'### {title(job["company"])}', "", text(job.get("role")),
                            text(job.get("period")), "", text(job.get("overview"))])
+            for metric in job.get("metrics", []):
+                kind = metric.get("kind")
+                value = f'{metric["percent"]:g}%' if kind == "ring" else text(metric.get("value"))
+                points = []
+                if kind in ("line", "bars"):
+                    points = [f'{text(point["label"])} {point["value"]}' for point in metric.get("points", [])]
+                values = " · ".join(part for part in (value, ", ".join(points)) if part)
+                if values:
+                    output.append(f'- {text(metric["label"])} — {values}')
             for milestone in job.get("milestones", []):
                 heading = title(milestone.get("title"))
                 detail = text(milestone.get("description") or milestone)
