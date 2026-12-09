@@ -56,6 +56,8 @@ nav button[aria-pressed="true"] { border-color: var(--accent); color: var(--acce
   overflow-wrap: anywhere;
 }
 #status.error { color: var(--error); border-color: #875764; }
+#reconnect { margin-top: 8px; }
+#reconnect a { color: var(--accent); }
 .fields, .field, .file-field, .list-row { display: grid; gap: 10px; }
 .panel {
   min-width: 0;

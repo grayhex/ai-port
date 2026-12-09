@@ -3,6 +3,7 @@ const navigation = document.querySelector('#navigation');
 const publishButton = document.querySelector('#publish');
 const refreshButton = document.querySelector('#refresh');
 const status = document.querySelector('#status');
+const reconnect = document.querySelector('#reconnect');
 const tones = {
   '': 'Нейтральный', violet: 'Фиолетовый', blue: 'Синий', cyan: 'Бирюзовый',
   green: 'Зелёный', amber: 'Янтарный', rose: 'Розовый',
@@ -30,9 +31,16 @@ function node(tag, text = '', className) {
   return item;
 }
 
-function say(message, isError = false) {
+function say(message, isError = false, offerReconnect = false) {
   status.textContent = message;
   status.classList.toggle('error', isError);
+  reconnect.hidden = !offerReconnect;
+}
+
+function showRequestError(error, savedDraft = false) {
+  const draftMessage = savedDraft ? ' Черновик сохранён в этой вкладке и восстановится после её перезагрузки.'
+    : dirty ? ' Правки остались в открытой вкладке.' : '';
+  say(error.message + draftMessage, true, error.reconnect);
 }
 
 function markChanged() {
@@ -183,7 +191,7 @@ function readFile(file) {
       const preview = URL.createObjectURL(file);
       image.onload = () => {
         previewUrls.add(preview);
-        resolve({name: file.name, upload: reader.result.split(',')[1], preview});
+        resolve({name: file.name, upload: reader.result.split(',')[1], preview, file});
       };
       image.onerror = () => {
         URL.revokeObjectURL(preview);
@@ -437,11 +445,94 @@ function render() {
   }
 }
 
-async function request(path, options) {
-  const response = await fetch(path, options);
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || 'Не удалось связаться с редактором.');
+function connectionError(message) {
+  return Object.assign(new Error(message), {reconnect: true});
+}
+
+async function request(path, {headers, ...options} = {}) {
+  let response;
+  try {
+    response = await fetch(path, {...options, redirect: 'manual', headers: {Accept: 'application/json', ...headers}});
+  } catch {
+    throw connectionError('Связь с редактором прервалась. Проверьте соединение или откройте редактор в новой вкладке, затем повторите запрос здесь.');
+  }
+  if (response.status === 413) {
+    throw new Error('Запрос слишком большой. Уменьшите размер изображений или публикуйте их несколькими группами.');
+  }
+  const json = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() === 'application/json';
+  const data = json ? await response.json().catch(() => null) : null;
+  if (response.type === 'opaqueredirect' || [401, 403].includes(response.status)) {
+    throw connectionError(data?.error || 'Codespaces требует повторного входа. Откройте редактор в новой вкладке, войдите в GitHub и повторите запрос здесь.');
+  }
+  if (!data || typeof data !== 'object') {
+    const http = response.ok ? '' : ` (HTTP ${response.status})`;
+    throw connectionError(`Получен неожиданный ответ${http}. Откройте редактор в новой вкладке и повторите запрос здесь.`);
+  }
+  if (!response.ok) throw new Error(data.error || `Редактор вернул ошибку HTTP ${response.status}.`);
   return data;
+}
+
+async function draftStore(mode, operation) {
+  const database = await new Promise((resolve, reject) => {
+    const opening = indexedDB.open('portfolio-editor', 1);
+    opening.onupgradeneeded = () => opening.result.createObjectStore('drafts');
+    opening.onsuccess = () => resolve(opening.result);
+    opening.onerror = () => reject(opening.error);
+    opening.onblocked = () => reject(new Error('Хранилище черновиков занято.'));
+  });
+  try {
+    return await new Promise((resolve, reject) => {
+      const transaction = database.transaction('drafts', mode);
+      const result = operation(transaction.objectStore('drafts'));
+      transaction.oncomplete = () => resolve(result.result);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  } finally {
+    database.close();
+  }
+}
+
+async function saveDraft() {
+  try {
+    let key = sessionStorage.getItem('portfolio-draft');
+    if (!key) {
+      key = crypto.randomUUID();
+      sessionStorage.setItem('portfolio-draft', key);
+    }
+    await draftStore('readwrite', (store) => store.put({state, galleries, galleryEdits, logoUploads,
+      highlightUploads, profilePhoto, resumeMarkdown, section, selectedProject, openJobs}, key));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function clearDraft() {
+  try {
+    const key = sessionStorage.getItem('portfolio-draft');
+    if (key) await draftStore('readwrite', (store) => store.delete(key));
+  } catch {}
+}
+
+async function restoreDraft() {
+  let draft;
+  try {
+    const key = sessionStorage.getItem('portfolio-draft');
+    if (key) draft = await draftStore('readonly', (store) => store.get(key));
+  } catch {}
+  if (!draft || draft.state.login !== state.login) return;
+
+  ({state, galleries, galleryEdits, logoUploads, highlightUploads, profilePhoto, resumeMarkdown,
+    section, selectedProject, openJobs} = draft);
+  const screenshots = Object.values(galleries).flatMap((modes) => Object.values(modes).flat());
+  for (const image of [...screenshots, ...logoUploads.values(), ...highlightUploads.values(), profilePhoto]) {
+    if (!image?.file) continue;
+    image.preview = URL.createObjectURL(image.file);
+    previewUrls.add(image.preview);
+  }
+  dirty = true;
+  render();
+  say('Восстановлен черновик. Можно продолжить редактирование или повторить публикацию.');
 }
 
 async function load(afterPublish = false) {
@@ -485,8 +576,9 @@ refreshButton.addEventListener('click', async () => {
   setBusy(true);
   try {
     await load();
+    await clearDraft();
   } catch (error) {
-    say(error.message, true);
+    showRequestError(error);
   } finally {
     setBusy(false);
   }
@@ -496,6 +588,7 @@ publishButton.addEventListener('click', async () => {
   if (!dirty || busy) return;
   setBusy(true);
   say('Сохраняю изменения в GitHub…');
+  const savedDraft = await saveDraft();
   try {
     const edits = {};
     for (const key of galleryEdits) {
@@ -517,7 +610,11 @@ publishButton.addEventListener('click', async () => {
       body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits,
         logos, highlightIcons, profilePhoto: profilePhoto?.upload, resumeMarkdown}),
     });
+    if (typeof result.changed !== 'boolean' || typeof result.revision !== 'string') {
+      throw connectionError('Редактор не подтвердил публикацию. Проверьте доступ и повторите запрос здесь.');
+    }
     dirty = false;
+    await clearDraft();
     const message = result.changed
       ? `Изменения сохранены в main (${result.revision.slice(0, 7)}). GitHub Pages обновляет сайт.`
       : 'Новых изменений нет.';
@@ -528,7 +625,7 @@ publishButton.addEventListener('click', async () => {
       say(message + ' Нажмите «Обновить» перед дальнейшим редактированием.');
     }
   } catch (error) {
-    say(error.message, true);
+    showRequestError(error, savedDraft);
   } finally {
     setBusy(false);
   }
@@ -542,4 +639,4 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 setBusy(true);
-load().catch((error) => say(error.message, true)).finally(() => setBusy(false));
+load().then(restoreDraft).catch(showRequestError).finally(() => setBusy(false));
