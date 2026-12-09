@@ -17,11 +17,13 @@ from scripts.build import IMAGE_EXTENSIONS, SITE_DEFAULTS, THEMES, order_gallery
 PROFILE = "content/portfolio.json"
 RESUME = "content/resume.md"
 PORTRAITS = "assets/profile/"
-EDITABLE_PATHS = (PROFILE, RESUME, "assets/screenshots/", "assets/logos/", PORTRAITS)
+HIGHLIGHT_ICONS = "assets/highlights/"
+EDITABLE_PATHS = (PROFILE, RESUME, "assets/screenshots/", "assets/logos/", PORTRAITS, HIGHLIGHT_ICONS)
 BRANCH = "refs/heads/main"
 TRACKED = "refs/portfolio-editor/main"
 REVISION = re.compile(r"[0-9a-f]{40}")
 TONES = {"violet", "blue", "cyan", "green", "amber", "rose"}
+HIGHLIGHT_MOTIONS = ("none", "lift", "pulse", "tilt")
 MAX_IMAGE = 8 * 1024 * 1024
 
 
@@ -73,7 +75,7 @@ def validate_links(value, field, direct=False):
             raise InvalidEdit(f"{field}: допустимы адреса " + ("https://, mailto: и tel:." if direct else "https://."))
 
 
-def validate_profile(profile, project_keys, existing_logos, existing_portraits):
+def validate_profile(profile, project_keys, existing_logos, existing_portraits, existing_highlight_icons):
     settings = SITE_DEFAULTS | record(profile.get("settings", {}), "Настройки сайта")
     if settings["defaultTheme"] not in THEMES:
         raise InvalidEdit("Выберите светлую или тёмную тему.")
@@ -89,6 +91,13 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits):
         highlight = record(highlight, "Показатель")
         bilingual(highlight.get("value"), "Показатель", required=True)
         bilingual(highlight.get("label"), "Подпись показателя")
+        if highlight.get("tone") and highlight["tone"] not in TONES:
+            raise InvalidEdit("Выберите цвет показателя из списка.")
+        if highlight.get("motion", "none") not in HIGHLIGHT_MOTIONS:
+            raise InvalidEdit("Выберите анимацию показателя из списка.")
+        icon = highlight.get("icon")
+        if icon and (not isinstance(icon, str) or icon not in existing_highlight_icons):
+            raise InvalidEdit("Загрузите новую иконку показателя или уберите текущую.")
 
     projects = record(profile.get("projects"), "Проекты")
     if set(projects) != project_keys:
@@ -202,7 +211,7 @@ class Repository:
     def image(self, revision, path):
         parts = PurePosixPath(path).parts
         if (not REVISION.fullmatch(revision) or len(parts) < 3 or parts[0] != "assets"
-                or parts[1] not in ("screenshots", "logos", "profile") or ".." in parts
+                or parts[1] not in ("screenshots", "logos", "profile", "highlights") or ".." in parts
                 or PurePosixPath(path).suffix.lower() not in IMAGE_EXTENSIONS):
             raise InvalidEdit("Изображение недоступно.")
         return self.git("show", f"{revision}:{path}")
@@ -213,6 +222,12 @@ class Repository:
         path = folder + name
         changes[path] = data
         return path
+
+    def replace_indexed_images(self, entries, items, key, folder, changes):
+        for index, uploaded in entries.items():
+            if not index.isdecimal() or int(index) >= len(items):
+                raise InvalidEdit("Не удалось сопоставить изображение с его карточкой.")
+            items[int(index)][key] = self.store_asset(folder, uploaded, changes)
 
     def check_revision(self, expected, base):
         if expected == base:
@@ -238,9 +253,12 @@ class Repository:
             projects = old_profile["projects"]
             logo_files = set(self.paths(base, "assets/logos/"))
             portrait_files = set(self.paths(base, PORTRAITS))
-            validate_profile(profile, set(projects), logo_files, portrait_files)
+            highlight_icons = {path for path in self.paths(base, HIGHLIGHT_ICONS)
+                               if PurePosixPath(path).suffix.lower() in IMAGE_EXTENSIONS}
+            validate_profile(profile, set(projects), logo_files, portrait_files, highlight_icons)
             edits = record(payload.get("galleries", {}), "Галереи")
             logos = record(payload.get("logos", {}), "Логотипы")
+            icons = record(payload.get("highlightIcons", {}), "Иконки показателей")
             changes = {}
             if "resumeMarkdown" in payload:
                 markdown = payload["resumeMarkdown"]
@@ -257,10 +275,8 @@ class Repository:
             if previous_photo in portrait_files and previous_photo != profile["intro"].get("photo"):
                 changes[previous_photo] = None
 
-            for index, uploaded in logos.items():
-                if not index.isdecimal() or int(index) >= len(profile["experience"]):
-                    raise InvalidEdit("Не удалось сопоставить логотип с компанией.")
-                profile["experience"][int(index)]["logo"] = self.store_asset("assets/logos/", uploaded, changes)
+            self.replace_indexed_images(logos, profile["experience"], "logo", "assets/logos/", changes)
+            self.replace_indexed_images(icons, profile["intro"]["highlights"], "icon", HIGHLIGHT_ICONS, changes)
 
             for project in profile["projects"]:
                 old_order = projects[project].get("galleryOrder", {})
@@ -294,6 +310,10 @@ class Repository:
             old_logos = {job.get("logo") for job in old_profile["experience"]} & logo_files
             current_logos = {job.get("logo") for job in profile["experience"]}
             for unused in old_logos.difference(current_logos):
+                changes[unused] = None
+            old_icons = {item.get("icon") for item in old_profile["intro"]["highlights"]} & highlight_icons
+            current_icons = {item.get("icon") for item in profile["intro"]["highlights"]}
+            for unused in old_icons.difference(current_icons):
                 changes[unused] = None
             changes[PROFILE] = (json.dumps(profile, ensure_ascii=False, indent=2) + "\n").encode()
 

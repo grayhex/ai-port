@@ -2,7 +2,6 @@
   const terminal = document.querySelector('.terminal');
   const log = terminal.querySelector('.terminal-log');
   const stage = terminal.querySelector('.terminal-stage');
-  const clock = terminal.querySelector('.terminal-clock');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const row = (at, kind, ru, en = ru) => ({at, kind, ru, en});
 
@@ -126,14 +125,17 @@
   try {
     const saved = Number(localStorage.getItem(sessionKey));
     selected = Number.isInteger(saved) && saved >= 0 ? saved % sessions.length : 0;
-    localStorage.setItem(sessionKey, String((selected + 1) % sessions.length));
   } catch {
     selected = Math.floor(Math.random() * sessions.length);
   }
 
-  const limitAt = 180;
-  const transcript = [...sessions[selected],
-    row(limitAt, 'limit', 'Достигнут 5-часовой лимит подписки. Жду сброса лимита.', 'The 5-hour subscription limit has been reached. Waiting for it to reset.')];
+  const scriptedLength = 180;
+  const sessionDuration = 112_000;
+  const cooldown = 15_000;
+  const cycleDuration = sessionDuration + cooldown;
+  const limitRow = row(scriptedLength, 'limit',
+    'Достигнут лимит токенов в 5-часовом окне подписки. Новый сеанс через 15 секунд.',
+    'Token limit reached for the 5-hour subscription window. A new session starts in 15 seconds.');
   const kinds = {
     prompt: ['›', 'prompt-output'],
     agent: ['·', 'agent-output'],
@@ -142,15 +144,32 @@
     deploy: ['↳', 'verify-output'],
     limit: ['!', 'limit-output'],
   };
-  const start = performance.now();
-  let timer;
+  let start = performance.now();
+  let transcript;
   let displayed = '';
+
+  function prepareSession() {
+    transcript = [...sessions[selected], limitRow];
+    displayed = '';
+    try {
+      localStorage.setItem(sessionKey, String((selected + 1) % sessions.length));
+    } catch {
+      // Rotation within the current page does not depend on storage.
+    }
+  }
 
   function update() {
     const english = document.documentElement.lang === 'en';
     const lang = english ? 'en' : 'ru';
-    const elapsed = Math.min((performance.now() - start) / 1000, limitAt);
-    const limited = elapsed >= limitAt;
+    const now = performance.now();
+    const cycles = Math.floor((now - start) / cycleDuration);
+    if (cycles > 0) {
+      selected = (selected + cycles) % sessions.length;
+      start += cycles * cycleDuration;
+      prepareSession();
+    }
+    const elapsed = Math.min((now - start) * scriptedLength / sessionDuration, scriptedLength);
+    const limited = elapsed >= scriptedLength;
     const visible = transcript.filter((entry) => entry.at <= elapsed).slice(-7);
     const last = visible.at(-1);
     const typing = last.kind === 'prompt' && !reducedMotion.matches;
@@ -175,19 +194,16 @@
       }));
     }
 
-    const second = Math.floor(elapsed);
-    const timestamp = [Math.floor(second / 60), second % 60].map((part) => String(part).padStart(2, '0')).join(':');
-    if (clock.textContent !== timestamp) clock.textContent = timestamp;
-    const phase = limited ? (english ? 'Waiting for limit reset' : 'Ожидание сброса лимита')
+    const phase = limited ? (english ? 'Waiting for the next session' : 'Ожидание следующей сессии')
       : elapsed >= 135 ? (english ? 'Preview and release' : 'Превью и публикация')
         : elapsed >= 55 ? (english ? 'Checking changes' : 'Проверка изменений')
           : (english ? 'Working on the prompt' : 'Работа над запросом');
     if (stage.textContent !== phase) stage.textContent = phase;
     if (terminal.dataset.limited !== String(limited)) terminal.dataset.limited = String(limited);
-    if (limited) clearInterval(timer);
   }
 
-  timer = setInterval(update, 80);
+  prepareSession();
+  setInterval(update, 80);
   new MutationObserver(update).observe(document.documentElement, {attributeFilter: ['lang']});
   update();
 })();

@@ -17,7 +17,9 @@
         "label": {
           "ru": "банки, финтех, страхование, интеграция,  телеком",
           "en": "in IT across banking, insurance, integration and telecom"
-        }
+        },
+        "tone": "violet",
+        "motion": "lift"
       },
       {
         "value": {
@@ -27,7 +29,9 @@
         "label": {
           "ru": "и более 100 сотрудников IT-производства",
           "en": "in VTB’s depository stream"
-        }
+        },
+        "tone": "blue",
+        "motion": "tilt"
       },
       {
         "value": {
@@ -37,7 +41,45 @@
         "label": {
           "ru": "5+ личных проектов",
           "en": "in Alfa-Bank’s risk technology organization"
-        }
+        },
+        "tone": "rose",
+        "motion": "pulse"
+      },
+      {
+        "value": {
+          "ru": "6 проектов",
+          "en": "6 projects"
+        },
+        "label": {
+          "ru": "в личном портфолио",
+          "en": "in the personal portfolio"
+        },
+        "tone": "cyan",
+        "motion": "pulse"
+      },
+      {
+        "value": {
+          "ru": "Веб и Android",
+          "en": "Web and Android"
+        },
+        "label": {
+          "ru": "приложения для браузера и телефона",
+          "en": "applications for browsers and phones"
+        },
+        "tone": "green",
+        "motion": "tilt"
+      },
+      {
+        "value": {
+          "ru": "AI-агенты",
+          "en": "AI agents"
+        },
+        "label": {
+          "ru": "в разработке от прототипа до релиза",
+          "en": "from prototyping to release"
+        },
+        "tone": "amber",
+        "motion": "lift"
       }
     ],
     "focus": {

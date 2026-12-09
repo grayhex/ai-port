@@ -15,6 +15,7 @@ let state;
 let galleries = {};
 let galleryEdits = new Set();
 let logoUploads = new Map();
+let highlightUploads = new Map();
 let profilePhoto = null;
 let resumeMarkdown;
 let openJobs = new Set();
@@ -239,7 +240,7 @@ function projectFields(container) {
   main.append(node('h3', 'Карточка'),
     bilingual(project, 'name', 'Название'),
     bilingual(project, 'category', 'Категория'),
-    bilingual(project.status, 'label', 'Статус'),
+    bilingual(project.status, 'label', 'Текст статуса на карточке'),
     choice('Цвет статуса', project.status.tone, {live: 'Зелёный', beta: 'Янтарный', paused: 'Фиолетовый'},
       (value) => { project.status.tone = value; }),
     bilingual(project, 'description', 'Продукт и цель', true),
@@ -276,9 +277,29 @@ function aboutFields(container) {
     bilingual(intro, 'description', 'Текст обо мне', true),
     bilingual(intro, 'experienceDescription', 'Вводный текст блока опыта', true));
   container.append(panel,
-    listEditor('Показатели под шапкой', intro.highlights, () => ({value: {}, label: {}}), (item) => [
-      bilingual(item, 'value', 'Показатель'), bilingual(item, 'label', 'Подпись'),
-    ], 'Добавить показатель'));
+    listEditor('Показатели под шапкой', intro.highlights, () => ({value: {}, label: {}}), (item) => {
+      const illustration = highlightUploads.get(item) || (item.icon ? {path: item.icon} : null);
+      const files = node('div', '', 'logo-row');
+      if (illustration) files.append(picture(illustration, 'logo-preview'));
+      files.append(imagePicker('Загрузить иконку показателя', false, ([uploaded]) => {
+        highlightUploads.set(item, uploaded);
+      }));
+      if (illustration) files.append(action('Убрать иконку', () => {
+        highlightUploads.delete(item);
+        delete item.icon;
+        markChanged();
+        render();
+      }, 'delete'));
+      return [
+        bilingual(item, 'value', 'Показатель'),
+        bilingual(item, 'label', 'Подпись'),
+        choice('Цветовой акцент', item.tone, tones, (value) => { item.tone = value; }),
+        choice('Микроанимация', item.motion ?? 'none',
+          {none: 'Без анимации', lift: 'Подъём', pulse: 'Подсветка', tilt: 'Наклон'},
+          (value) => { item.motion = value; }),
+        files,
+      ];
+    }, 'Добавить показатель'));
 }
 
 function experienceFields(container) {
@@ -434,6 +455,7 @@ async function load(afterPublish = false) {
   ]));
   galleryEdits = new Set();
   logoUploads = new Map();
+  highlightUploads = new Map();
   profilePhoto = null;
   resumeMarkdown = undefined;
   selectedProject ??= Object.keys(state.profile.projects)[0];
@@ -485,10 +507,15 @@ publishButton.addEventListener('click', async () => {
     state.profile.experience.forEach((job, index) => {
       if (logoUploads.has(job)) logos[index] = logoUploads.get(job).upload;
     });
+    const highlightIcons = {};
+    state.profile.intro.highlights.forEach((item, index) => {
+      if (highlightUploads.has(item)) highlightIcons[index] = highlightUploads.get(item).upload;
+    });
     const result = await request('/api/publish', {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits, logos, profilePhoto: profilePhoto?.upload, resumeMarkdown}),
+      body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits,
+        logos, highlightIcons, profilePhoto: profilePhoto?.upload, resumeMarkdown}),
     });
     dirty = false;
     const message = result.changed

@@ -45,10 +45,12 @@ function icon(name) {
 
 const tabList = document.getElementById('portfolio-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
+const experienceTab = document.getElementById('tab-experience');
+const tabDivider = tabList.querySelector('.tab-divider');
 let activeTab = location.hash === '#experience' && showExperience ? 'experience' : 'projects';
 
 function selectTab(panel) {
-  activeTab = panel === 'experience' && !tabList.hidden && showExperience ? panel : 'projects';
+  activeTab = panel === 'experience' && !experienceTab.hidden && showExperience ? panel : 'projects';
   for (const tab of tabs) {
     const id = tab.getAttribute('aria-controls');
     const selected = id === activeTab;
@@ -67,18 +69,19 @@ tabList.addEventListener('click', (event) => {
 
 tabList.addEventListener('keydown', (event) => {
   if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-  const current = tabs.findIndex((tab) => tab.getAttribute('aria-controls') === activeTab);
-  const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (current + 1) % tabs.length;
+  const available = tabs.filter((tab) => !tab.hidden);
+  const current = available.findIndex((tab) => tab.getAttribute('aria-controls') === activeTab);
+  const next = event.key === 'Home' ? 0 : event.key === 'End' ? available.length - 1 : (current + 1) % available.length;
   event.preventDefault();
-  tabs[next].focus();
-  tabs[next].click();
+  available[next].focus();
+  available[next].click();
 });
 
 window.addEventListener('hashchange', () => {
   const panel = location.hash.slice(1);
   if (!['projects', 'experience'].includes(panel)) return;
   selectTab(panel);
-  requestAnimationFrame(() => (tabList.hidden ? document.getElementById(activeTab) : tabList).scrollIntoView());
+  requestAnimationFrame(() => tabList.scrollIntoView());
 });
 
 const aiAccess = document.querySelector('.ai-access');
@@ -331,6 +334,7 @@ function renderProjects(projects) {
     if (project.status) {
       const status = card.querySelector('.status');
       status.textContent = localText(project.status.label);
+      status.hidden = !status.textContent.trim();
       status.className = 'status';
       if (['live', 'beta', 'paused'].includes(project.status.tone)) status.classList.add(project.status.tone);
     }
@@ -387,14 +391,31 @@ function renderProfile() {
   if (intro.experienceDescription) document.querySelector('#experience-description').textContent = localText(intro.experienceDescription);
   document.querySelector('#profile-role').textContent = localText(intro.role);
   document.querySelector('#profile-intro').textContent = localText(intro.description);
-  highlights.replaceChildren(...intro.highlights.map(({value, label}) => {
-    const item = document.createElement('div');
-    item.append(element('strong', localText(value)), element('span', localText(label)));
+  const defaultIcons = ['target', 'layers', 'check', 'code', 'box', 'bot'];
+  highlights.replaceChildren(...intro.highlights.map(({value, label, tone, motion, icon: illustration}, index) => {
+    const item = element('div', '', 'highlight-card');
+    if (tone) item.dataset.tone = tone;
+    if (motion) item.dataset.motion = motion;
+    const graphic = element('span', '', 'highlight-icon');
+    graphic.setAttribute('aria-hidden', 'true');
+    graphic.append(icon(defaultIcons[index % defaultIcons.length]));
+    if (illustration) {
+      const image = document.createElement('img');
+      image.alt = '';
+      image.hidden = true;
+      image.addEventListener('load', () => { image.hidden = false; });
+      image.src = illustration;
+      graphic.append(image);
+    }
+    const copy = element('div', '', 'highlight-copy');
+    copy.append(element('strong', localText(value)), element('span', localText(label)));
+    item.append(graphic, copy);
     return item;
   }));
   highlights.hidden = !intro.highlights.length;
-  tabList.hidden = !showExperience || !experience.length;
-  if (!tabList.hidden) renderExperience(experience);
+  experienceTab.hidden = !showExperience || !experience.length;
+  tabDivider.hidden = experienceTab.hidden;
+  if (!experienceTab.hidden) renderExperience(experience);
   selectTab(activeTab);
   renderProjects(projects);
   document.querySelector('#contact-intro').textContent = localText(contacts.description);
@@ -432,7 +453,8 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
   for (const item of document.querySelectorAll('.project-card, .contact-section')) reveal.observe(item);
 }
 
-tabList.hidden = !showExperience;
+experienceTab.hidden = !showExperience;
+tabDivider.hidden = experienceTab.hidden;
 selectTab(activeTab);
 if (location.hash === '#experience' && showExperience) requestAnimationFrame(() => tabList.scrollIntoView());
 setLanguage(language);
