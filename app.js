@@ -1,6 +1,7 @@
 const root = document.documentElement;
 const englishEnabled = root.dataset.englishEnabled !== 'false';
 const showExperience = root.dataset.showExperience !== 'false';
+const animateProjects = root.dataset.animateProjects === 'true';
 const preferences = document.querySelector('.preferences');
 const themeButton = document.querySelector('.theme-button');
 const languages = Array.from(document.querySelectorAll('[data-lang]'));
@@ -12,7 +13,6 @@ const labels = Array.from(document.querySelectorAll('[data-en-label]'), (node) =
 }));
 const timeline = document.querySelector('.timeline');
 const highlights = document.querySelector('.profile-highlights');
-const contactLinks = document.querySelector('.contact-links');
 const portrait = document.querySelector('#profile-portrait');
 const heroTitle = document.querySelector('#hero-title');
 const portraitInitials = document.querySelector('.portrait-initials');
@@ -49,7 +49,9 @@ const tabList = document.getElementById('portfolio-tabs');
 const tabs = [...tabList.querySelectorAll('[role="tab"]')];
 const experienceTab = document.getElementById('tab-experience');
 const tabDivider = tabList.querySelector('.tab-divider');
-let activeTab = location.hash === '#experience' && showExperience ? 'experience' : 'projects';
+const defaultTab = root.dataset.defaultTab === 'experience' ? 'experience' : 'projects';
+const hashTab = location.hash.slice(1);
+let activeTab = ['projects', 'experience'].includes(hashTab) ? hashTab : defaultTab;
 
 function selectTab(panel) {
   activeTab = panel === 'experience' && !experienceTab.hidden && showExperience ? panel : 'projects';
@@ -183,7 +185,7 @@ const carousels = projectCards.map((card) => {
   const project = card.dataset.project;
   const cover = card.querySelector('.cover');
   const image = cover.querySelector('img');
-  image.addEventListener('load', () => {
+  if (animateProjects) image.addEventListener('load', () => {
     if (!reducedMotion.matches) image.animate([{opacity: .55}, {opacity: 1}], {duration: 260, easing: 'ease-out'});
   });
   const count = cover.querySelector('.cover-count');
@@ -392,7 +394,7 @@ function renderProjects(projects) {
     const project = projects[card.dataset.project];
     const heading = card.querySelector('h3');
     if (project.links) {
-      const projectLinks = renderLinks(project.links, false);
+      const projectLinks = renderLinks(project.links);
       const sources = projectLinks.filter((link) => new URL(link.href).hostname === 'github.com');
       const primary = projectLinks.find((link) => !sources.includes(link)) || projectLinks[0];
       if (primary) {
@@ -438,7 +440,7 @@ function renderProjects(projects) {
   }
 }
 
-function renderLinks(items, allowDirect) {
+function renderLinks(items) {
   const links = [];
   for (const item of items) {
     let url;
@@ -447,16 +449,14 @@ function renderLinks(items, allowDirect) {
     } catch {
       continue;
     }
-    if (url.protocol !== 'https:' && !(allowDirect && ['mailto:', 'tel:'].includes(url.protocol))) continue;
-    const link = element('a', localText(item.label), links.length === 0 || allowDirect ? 'button project-link' : 'button');
+    if (url.protocol !== 'https:') continue;
+    const link = element('a', localText(item.label));
     link.href = url.href;
-    if (url.protocol === 'https:') {
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      const mark = element('span', '', 'external-mark');
-      mark.setAttribute('aria-hidden', 'true');
-      link.append(mark);
-    }
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const mark = element('span', '', 'external-mark');
+    mark.setAttribute('aria-hidden', 'true');
+    link.append(mark);
     links.push(link);
   }
   return links;
@@ -464,7 +464,7 @@ function renderLinks(items, allowDirect) {
 
 function renderProfile() {
   if (!profileData) return;
-  const {intro, experience, projects, contacts} = profileData;
+  const {intro, experience, projects} = profileData;
   if (intro.photo && portrait.getAttribute('src') !== intro.photo) {
     portrait.src = intro.photo;
   } else if (!intro.photo) {
@@ -501,8 +501,6 @@ function renderProfile() {
   if (!experienceTab.hidden) renderExperience(experience);
   selectTab(activeTab);
   renderProjects(projects);
-  document.querySelector('#contact-intro').textContent = localText(contacts.description);
-  contactLinks.replaceChildren(...renderLinks(contacts.links, true));
 }
 
 async function readJson(path) {
@@ -527,13 +525,18 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
       if (!isIntersecting) continue;
       reveal.unobserve(target);
       if (reducedMotion.matches) continue;
+      if (target.classList.contains('contact-section')) {
+        target.classList.add('contact-in-view');
+        continue;
+      }
       target.animate([
         {opacity: 0.55, translate: '0 15px'},
         {opacity: 1, translate: '0 0'},
       ], {duration: 440, easing: 'cubic-bezier(.2,.75,.25,1)'});
     }
   }, {threshold: 0.1});
-  for (const item of document.querySelectorAll('.project-card, .contact-section')) reveal.observe(item);
+  reveal.observe(document.querySelector('.contact-section'));
+  if (animateProjects) for (const card of projectCards) reveal.observe(card);
 }
 
 experienceTab.hidden = !showExperience;

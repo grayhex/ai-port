@@ -5,7 +5,7 @@ import re
 import shutil
 from string import Template
 import sys
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 if __package__:
     from .markdown_export import text, write_exports
@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 THEMES = ("dark", "light")
 IMAGE_EXTENSIONS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
 SITE_DEFAULTS = {"defaultTheme": "dark", "englishEnabled": True, "showExperience": True,
+                 "defaultTab": "projects", "animateProjects": False,
                  "sectionTitles": SECTION_TITLES}
 
 
@@ -34,6 +35,33 @@ def external_link(url: str, label: str, title: bool = False) -> str:
     css = ' class="project-title-link"' if title else ''
     return (f'<a{css} href="{escape(url)}" target="_blank" rel="noopener noreferrer">{escape(label)}'
             ' <span class="external-mark" aria-hidden="true"></span></a>')
+
+
+def contact_links(items: list[dict]) -> list[str]:
+    cards = []
+    for item in items:
+        url = urlsplit(item["url"])
+        if url.scheme == "mailto":
+            icon, address = "mail", unquote(url.path)
+        elif url.scheme == "tel":
+            icon, address = "phone", unquote(url.path)
+        elif url.scheme == "https" and url.hostname:
+            icon = "chat" if url.hostname in ("t.me", "telegram.me", "max.ru", "wa.me") else "link"
+            handle = url.path.strip("/")
+            address = f"@{handle}" if url.hostname in ("t.me", "telegram.me") and re.fullmatch(r"[A-Za-z0-9_]+", handle) else url.hostname
+        else:
+            continue
+        label = item["label"]
+        english = label if isinstance(label, str) else label.get("en") or text(label)
+        external = ' target="_blank" rel="noopener noreferrer"' if url.scheme == "https" else ''
+        cards.append(
+            f'<li><a class="contact-card" data-kind="{icon}" href="{escape(item["url"])}"{external}>'
+            f'<span class="contact-icon"><svg class="ui-icon" aria-hidden="true"><use href="#icon-{icon}"></use></svg></span>'
+            f'<span class="contact-channel"><span class="contact-label" data-en="{escape(english)}">{escape(text(label))}</span>'
+            f'<span class="contact-address">{escape(address)}</span></span>'
+            '<svg class="ui-icon contact-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></li>'
+        )
+    return cards
 
 
 def project_card(template: Template, project_id: str, project: dict, cover: str, lazy: bool) -> str:
@@ -83,6 +111,8 @@ def build(destination: Path) -> None:
     alternate_theme = "light" if default_theme == "dark" else "dark"
     english = settings["englishEnabled"] is not False
     experience = settings["showExperience"] is not False
+    default_tab = "experience" if experience and profile["experience"] and settings["defaultTab"] == "experience" else "projects"
+    animate_projects = settings["animateProjects"] is True
     if not experience:
         profile["experience"] = []
         profile["intro"]["highlights"] = []
@@ -107,13 +137,22 @@ def build(destination: Path) -> None:
         cards.append(project_card(template, project, details, frames[0] if frames else "", lazy=bool(cards)))
 
     names = profile_names(profile)
+    contacts = profile["contacts"]
+    contact_description = contacts["description"]
+    contact_ru = text(contact_description)
+    contact_en = contact_description if isinstance(contact_description, str) else contact_description.get("en") or contact_ru
+    channels = contact_links(contacts["links"])
     html = Template((ROOT / "index.html").read_text(encoding="utf-8")).substitute(
         name_ru=escape(names["ru"]), name_en=escape(names["en"]),
         initials=escape("".join(part[0] for part in names["ru"].split()[:2]).upper()),
+        contact_ru=escape(contact_ru), contact_en=escape(contact_en),
+        contact_intro_hidden="" if contact_ru else " hidden",
+        contact_cards="\n        ".join(channels), contact_links_hidden="" if channels else " hidden",
     ).replace(
         '<html lang="ru" data-theme="dark">',
         f'<html lang="ru" data-theme="{default_theme}" data-english-enabled="{str(english).lower()}" '
-        f'data-show-experience="{str(experience).lower()}">',
+        f'data-show-experience="{str(experience).lower()}" data-default-tab="{default_tab}" '
+        f'data-animate-projects="{str(animate_projects).lower()}">',
         1,
     )
     if default_theme == "light":

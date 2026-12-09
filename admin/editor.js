@@ -493,6 +493,10 @@ function settingsFields(container) {
     node('p', 'Тема применяется при первом посещении. Выбор посетителя сохраняется.', 'muted'),
   );
   const titles = {...settings.sectionTitles};
+  panel.append(choice('Стартовая вкладка', settings.defaultTab ?? 'projects', {
+    projects: titles.projects?.ru || 'Личные проекты', experience: titles.experience?.ru || 'Профессиональный опыт',
+  }, (value) => update('defaultTab', value)),
+  node('p', 'Если блок опыта скрыт, открываются проекты.', 'muted'));
   for (const [key, label] of [['projects', 'Название блока «Проекты»'], ['experience', 'Название блока «Опыт работы»']]) {
     const field = bilingual(titles, key, label);
     field.addEventListener('input', () => update('sectionTitles', titles));
@@ -501,6 +505,7 @@ function settingsFields(container) {
   for (const [key, name] of [
     ['englishEnabled', 'Показывать английскую версию'],
     ['showExperience', 'Показывать опыт работы и показатели под шапкой'],
+    ['animateProjects', 'Анимировать карточки проектов'],
   ]) {
     const label = node('label', '', 'setting-toggle');
     const input = node('input');

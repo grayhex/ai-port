@@ -110,7 +110,9 @@ def validate_profile(profile, project_keys, existing_logos, existing_portraits, 
     settings = SITE_DEFAULTS | record(profile.get("settings", {}), "Настройки сайта")
     if settings["defaultTheme"] not in THEMES:
         raise InvalidEdit("Выберите светлую или тёмную тему.")
-    if any(type(settings[key]) is not bool for key in ("englishEnabled", "showExperience")):
+    if settings["defaultTab"] not in ("projects", "experience"):
+        raise InvalidEdit("Выберите стартовую вкладку из списка.")
+    if any(type(settings[key]) is not bool for key in ("englishEnabled", "showExperience", "animateProjects")):
         raise InvalidEdit("Проверьте переключатели в настройках сайта.")
     titles = record(settings["sectionTitles"], "Названия разделов")
     for key in SITE_DEFAULTS["sectionTitles"]:
