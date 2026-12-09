@@ -1,0 +1,416 @@
+{
+  "intro": {
+    "role": {
+      "ru": "ИТ-лидер и бизнес-партнёр",
+      "en": "IT leader and technology business partner"
+    },
+    "description": {
+      "ru": "Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу кросс-функциональными командами и технологическими портфелями в финтехе. Применяю AI-агентов в банковской разработке и в собственных проектах.",
+      "en": "I help businesses turn complex technology initiatives into releases. I lead cross-functional teams and technology portfolios in fintech, and use AI agents in banking software delivery and my own projects."
+    },
+    "highlights": [
+      {
+        "value": {
+          "ru": "17+ лет",
+          "en": "17+ years"
+        },
+        "label": {
+          "ru": "в ИТ · банки, страхование, интеграция и телеком",
+          "en": "in IT across banking, insurance, integration and telecom"
+        }
+      },
+      {
+        "value": {
+          "ru": "8–12 команд",
+          "en": "8–12 teams"
+        },
+        "label": {
+          "ru": "в стриме депозитария ВТБ",
+          "en": "in VTB’s depository stream"
+        }
+      },
+      {
+        "value": {
+          "ru": "90+ специалистов",
+          "en": "90+ specialists"
+        },
+        "label": {
+          "ru": "в ИТ-направлении рисков Альфа-Банка",
+          "en": "in Alfa-Bank’s risk technology organization"
+        }
+      }
+    ]
+  },
+  "experience": [
+    {
+      "company": {
+        "ru": "Банк ВТБ",
+        "en": "VTB Bank"
+      },
+      "role": {
+        "ru": "Директор по управлению портфелем проектов · ИТ-лидер стрима «Депозитарий»",
+        "en": "Project Portfolio Director · Depository Stream IT Lead"
+      },
+      "period": {
+        "ru": "Июль 2024 — настоящее время",
+        "en": "Jul 2024 — present"
+      },
+      "overview": {
+        "ru": "Руковожу 8–12 командами. Отвечаю за бизнесовые и регуляторные поставки, приоритеты портфеля и межкомандные зависимости.",
+        "en": "Lead 8–12 teams and own business and regulatory delivery, portfolio priorities and cross-team dependencies."
+      },
+      "milestones": [
+        {
+          "ru": "Май 2025 · Запустил со стороны ИТ депозитарную систему собственной разработки. Команды провели миграцию и вывели систему в промышленную эксплуатацию.",
+          "en": "May 2025 · Led the IT launch of an in-house depository system, including migration and transition to production."
+        },
+        {
+          "ru": "2026 · Перевёл клиентские процессы на новую платформу, организовал автоматизацию корпоративных действий и расчёта комиссий.",
+          "en": "2026 · Moved client processes onto the new platform and led automation of corporate actions and fee calculations."
+        },
+        {
+          "ru": "Сентябрь 2026 · Команды запустили интеграцию с МОСТ НРД для быстрых переводов Me2Me.",
+          "en": "Sep 2026 · Teams launched an integration with NSD’s MOST service for fast Me2Me transfers."
+        },
+        {
+          "ru": "Результаты работы ИИ-помощника используются в производственных поставках команд стрима.",
+          "en": "The stream’s teams use AI-assisted development output in production releases."
+        }
+      ]
+    },
+    {
+      "company": {
+        "ru": "Альфа-Банк",
+        "en": "Alfa-Bank"
+      },
+      "role": {
+        "ru": "Бизнес-партнёр по цифровым технологиям · Департамент рисков",
+        "en": "Digital Technology Business Partner · Risk"
+      },
+      "period": {
+        "ru": "Октябрь 2019 — январь 2024",
+        "en": "Oct 2019 — Jan 2024"
+      },
+      "overview": {
+        "ru": "Вёл технологическую стратегию, бюджет и поставки для 10+ систем. В командах направления — 90+ специалистов. Последние полгода исполнял обязанности CTO направления.",
+        "en": "Owned technology strategy, budget and delivery for 10+ systems across teams of 90+ specialists. Served as acting CTO for the area in the final six months."
+      },
+      "milestones": [
+        {
+          "ru": "Внедрил систему исполнения моделей, регулярный мониторинг клиентов и триггерные предодобренные предложения.",
+          "en": "Introduced a model execution system, ongoing client monitoring and trigger-based preapproved offers."
+        },
+        {
+          "ru": "Довёл до завершения миграцию SAS OperRisk и модернизацию интеграционных шин и движка риск-стратегий.",
+          "en": "Completed the SAS OperRisk migration and upgrades to the integration buses and risk decision engine."
+        },
+        {
+          "ru": "95% · Годовая удовлетворённость бизнес-заказчика. Призёр Alfa-award 2022 за ИТ-проекты.",
+          "en": "95% · Annual business stakeholder satisfaction. Alfa-award 2022 honoree for IT projects."
+        }
+      ]
+    },
+    {
+      "company": {
+        "ru": "Неофлекс",
+        "en": "Neoflex"
+      },
+      "role": {
+        "ru": "Руководитель проектов",
+        "en": "Project Manager"
+      },
+      "period": {
+        "ru": "Сентябрь 2016 — сентябрь 2019",
+        "en": "Sep 2016 — Sep 2019"
+      },
+      "overview": {
+        "ru": "Управлял разработкой, модернизацией и нагрузочным тестированием интеграционных решений для ВТБ.",
+        "en": "Led development, modernization and performance testing of integration solutions for VTB."
+      },
+      "milestones": [
+        {
+          "ru": "Реализовал несколько десятков проектов совокупным бюджетом свыше 30 млн ₽.",
+          "en": "Delivered dozens of projects with a combined budget above RUB 30 million."
+        },
+        {
+          "ru": "Выстроил процесс нагрузочного тестирования от оценки запроса до приёмки и сформировал самостоятельную команду экспертов.",
+          "en": "Established the performance testing process from intake to acceptance and built a team that could run it independently."
+        }
+      ]
+    },
+    {
+      "company": {
+        "ru": "Ренессанс Страхование",
+        "en": "Renaissance Insurance"
+      },
+      "role": {
+        "ru": "Проектный менеджер",
+        "en": "Project Manager"
+      },
+      "period": {
+        "ru": "Декабрь 2014 — июль 2016",
+        "en": "Dec 2014 — Jul 2016"
+      },
+      "overview": {
+        "ru": "Довёл до завершения около восьми проектов развития страховых систем. Координировал проектные команды общей численностью около 50 человек.",
+        "en": "Delivered around eight insurance system projects and coordinated project teams of around 50 people."
+      },
+      "milestones": [
+        {
+          "ru": "Проекты охватывали продажи, страховой учёт, архитектурные изменения и интеграции с внешними платформами.",
+          "en": "The projects covered sales, policy administration, architecture changes and external integrations."
+        }
+      ]
+    },
+    {
+      "company": {
+        "ru": "Netris",
+        "en": "Netris"
+      },
+      "role": {
+        "ru": "Руководитель проектов",
+        "en": "Project Manager"
+      },
+      "period": {
+        "ru": "Март 2013 — декабрь 2014",
+        "en": "Mar 2013 — Dec 2014"
+      },
+      "overview": {
+        "ru": "Руководил разработкой платформ видеонаблюдения и видеоаналитики, от требований до приёмки.",
+        "en": "Led video surveillance and analytics projects from requirements to acceptance."
+      },
+      "milestones": [
+        {
+          "ru": "В числе запусков — портал городского центра хранения данных, трансляция с участков на выборах мэра Москвы и видеоконсультации для оператора связи.",
+          "en": "Launches included a city data center portal, live video coverage of the Moscow mayoral election and video consultations for a telecom operator."
+        }
+      ]
+    },
+    {
+      "company": {
+        "ru": "Tele2 Россия",
+        "en": "Tele2 Russia"
+      },
+      "role": {
+        "ru": "Менеджер по информационным технологиям и биллингу",
+        "en": "IT and Billing Manager"
+      },
+      "period": {
+        "ru": "Октябрь 2008 — март 2013",
+        "en": "Oct 2008 — Mar 2013"
+      },
+      "overview": {
+        "ru": "Участвовал в запуске регионального филиала, затем отвечал за ИТ и биллинг, взаимодействие с центральной командой и поставщиками.",
+        "en": "Helped launch a regional branch, then managed its IT and billing operations and worked with headquarters and vendors."
+      },
+      "milestones": []
+    }
+  ],
+  "projects": {
+    "colabike": {
+      "name": {
+        "ru": "ColaBike",
+        "en": "ColaBike"
+      },
+      "description": {
+        "ru": "Соцсеть для велосипедистов: личный велогараж, лента, покатушки и GPX-маршруты. Веб-версия и нативное приложение.",
+        "en": "A social network for cyclists with a personal bike garage, feed, group rides and GPX routes. Includes a web app and a native Android client."
+      },
+      "technologies": [
+        {
+          "label": "Next.js",
+          "tone": "violet"
+        },
+        {
+          "label": "PostgreSQL",
+          "tone": "blue"
+        },
+        {
+          "label": "Kotlin",
+          "tone": "rose"
+        },
+        {
+          "label": "Jetpack Compose",
+          "tone": "green"
+        }
+      ],
+      "models": []
+    },
+    "mgo": {
+      "name": {
+        "ru": "MGO",
+        "en": "MGO"
+      },
+      "description": {
+        "ru": "Java ME, Symbian и N-Gage в браузере: оригинальный вид телефонов, библиотека игр и сохранения на своём сервере.",
+        "en": "Java ME, Symbian and N-Gage in the browser, with faithful handset skins, a game library and saves on your own server."
+      },
+      "technologies": [
+        {
+          "label": "TypeScript",
+          "tone": "blue"
+        },
+        {
+          "label": "React",
+          "tone": "cyan"
+        },
+        {
+          "label": "Fastify",
+          "tone": "violet"
+        },
+        {
+          "label": "Docker",
+          "tone": "blue"
+        }
+      ],
+      "models": []
+    },
+    "mayakina": {
+      "name": {
+        "ru": "Mayakina",
+        "en": "Mayakina"
+      },
+      "description": {
+        "ru": "Сайт дизайн-студии с портфолио интерьерных проектов.",
+        "en": "A design studio website featuring its interior design portfolio."
+      },
+      "technologies": [
+        {
+          "label": "Grav CMS",
+          "tone": "rose"
+        },
+        {
+          "label": "PHP",
+          "tone": "violet"
+        },
+        {
+          "label": "Twig",
+          "tone": "green"
+        }
+      ],
+      "models": []
+    },
+    "5gensaves": {
+      "name": {
+        "ru": "5GenSaves",
+        "en": "5GenSaves"
+      },
+      "description": {
+        "ru": "Архив сохранений Nintendo 64 и PlayStation 1 для флеш-картриджей EverDrive и SummerCart64, FPGA-консоли Analogue 3D и MemCard PRO.",
+        "en": "A Nintendo 64 and PlayStation 1 save archive for EverDrive and SummerCart64 flash carts, the Analogue 3D FPGA console and MemCard PRO."
+      },
+      "technologies": [
+        {
+          "label": "JavaScript",
+          "tone": "amber"
+        },
+        {
+          "label": "Python",
+          "tone": "blue"
+        },
+        {
+          "label": "GitHub Pages",
+          "tone": "violet"
+        }
+      ],
+      "models": []
+    },
+    "id52mod": {
+      "name": {
+        "ru": "ID52Mod",
+        "en": "ID52Mod"
+      },
+      "description": {
+        "ru": "Модификация прошивки Icom ID‑52A/E: русский перевод, обновлённый интерфейс и функции для повседневной работы.",
+        "en": "A firmware mod for the Icom ID‑52A/E with Russian localization, an updated interface and quality-of-life features."
+      },
+      "technologies": [
+        {
+          "label": "Python",
+          "tone": "blue"
+        },
+        {
+          "label": "Ghidra",
+          "tone": "rose"
+        },
+        {
+          "label": "ARM",
+          "tone": "cyan"
+        }
+      ],
+      "models": [],
+      "agents": [
+        {
+          "ru": "Codex · ревью",
+          "en": "Codex · review"
+        }
+      ]
+    },
+    "symbian": {
+      "name": {
+        "ru": "YESKIA / SymPort",
+        "en": "YESKIA / SymPort"
+      },
+      "description": {
+        "ru": "Современные инструменты для Nokia на Symbian S60: работа с файлами, контактами, приложениями и резервными копиями.",
+        "en": "Modern tools for Symbian S60 Nokia phones, covering files, contacts, apps and backups."
+      },
+      "technologies": [
+        {
+          "label": "Rust",
+          "tone": "amber"
+        },
+        {
+          "label": "Tauri",
+          "tone": "green"
+        },
+        {
+          "label": "React",
+          "tone": "cyan"
+        },
+        {
+          "label": "Python",
+          "tone": "blue"
+        }
+      ],
+      "models": []
+    }
+  },
+  "contacts": {
+    "description": {
+      "ru": "Готов обсудить руководящие роли в ИТ, сотрудничество и проекты разработки.",
+      "en": "I'm open to discussing technology leadership roles, partnerships and development projects."
+    },
+    "links": [
+      {
+        "label": {
+          "ru": "GitHub",
+          "en": "GitHub"
+        },
+        "url": "https://github.com/grayhex"
+      }
+    ]
+  },
+  "projectModels": [
+    {
+      "label": "Codex Sol 6.1",
+      "tone": "blue"
+    },
+    {
+      "label": "Codex Sol 6.2",
+      "tone": "blue"
+    },
+    {
+      "label": "Astra 6.1",
+      "tone": "violet"
+    },
+    {
+      "label": "Neon 5",
+      "tone": "cyan"
+    },
+    {
+      "label": "Opus 5.5",
+      "tone": "amber"
+    }
+  ]
+}

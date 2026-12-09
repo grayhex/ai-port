@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
   <meta name="theme-color" content="#0a0b12">
-  <meta name="description" content="Sergey Cheptov — разработка с применением AI-агентов. Портфолио веб-приложений, ретро-эмуляторов и прошивок.">
+  <meta name="description" content="Sergey Cheptov — ИТ-лидер и бизнес-партнёр. Опыт управления ИТ-командами в финтехе, разработка с AI-агентами и портфолио проектов.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sergey Cheptov — Portfolio">
-  <meta property="og:description" content="AI-agent development, web applications, retro emulation and firmware.">
+  <meta property="og:description" content="Technology leadership, fintech delivery and hands-on software development with AI agents.">
   <title>Sergey Cheptov — Портфолио</title>
   <link rel="icon" href="assets/favicon.png" type="image/png">
   <script>
@@ -21,6 +21,7 @@
   </script>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="terminal.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#projects" data-en="Skip to projects">Перейти к проектам</a>
@@ -30,6 +31,7 @@
       <nav class="nav" aria-label="Навигация" data-en-label="Navigation">
         <a href="#about" data-en="About">Обо мне</a>
         <a href="#projects" data-en="Projects">Проекты</a>
+        <a href="#experience" data-en="Experience">Опыт</a>
         <a href="#contacts" data-en="Contact">Контакты</a>
       </nav>
       <div class="preferences" hidden>
@@ -48,27 +50,39 @@
   <main class="container">
     <section id="about" class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="specialty"><span aria-hidden="true">✦</span> AI-Agent Engineering</p>
+        <p class="specialty"><span aria-hidden="true">✦</span> <span data-en="Technology leadership &amp; AI agents">ИТ-руководство и AI-агенты</span></p>
         <h1 id="hero-title">Sergey Cheptov</h1>
-        <p class="hero-subtitle" data-en="I build software with AI agents.">Разрабатываю решения с применением AI-агентов.</p>
-        <p class="hero-description" data-en="My projects span web and mobile apps, retro emulation, and custom firmware.">Мои проекты — веб- и мобильные приложения, ретро-эмуляция и кастомные прошивки.</p>
+        <p class="hero-subtitle" id="profile-role" data-en="IT leader and technology business partner">ИТ-лидер и бизнес-партнёр</p>
+        <p class="hero-description" id="profile-intro" data-en="I help businesses turn complex technology initiatives into releases. I lead teams and portfolios in fintech, and use AI agents in my own software projects.">Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу командами и портфелями в финтехе, а в собственных проектах применяю AI-агентов от прототипа до тестирования и релиза.</p>
         <div class="actions hero-actions">
-          <a class="button primary" href="#projects"><span data-en="Explore projects">Смотреть проекты</span> <span aria-hidden="true">↓</span></a>
-          <a class="button" href="https://github.com/grayhex" target="_blank" rel="noopener noreferrer">GitHub <span class="external-mark" aria-hidden="true"></span></a>
+          <a class="button primary" href="#contacts"><span data-en="Get in touch">Связаться</span> <span aria-hidden="true">↓</span></a>
+          <a class="button" href="#experience" data-en="Experience">Опыт работы</a>
+          <a class="button" href="#projects" data-en="Projects">Проекты</a>
         </div>
       </div>
-      <aside class="terminal" aria-label="Профиль разработчика" data-en-label="Developer profile">
+      <aside class="terminal" aria-label="Симуляция CLI AI-агента" data-en-label="AI agent CLI simulation">
         <div class="terminal-bar">
           <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span>profile.ts</span>
-          <span class="file-type">TS</span>
+          <span>grayhex@dev · ~/portfolio</span>
+          <span class="terminal-mode"><span data-en="Simulation">Симуляция</span></span>
         </div>
-        <pre><code><span class="code-keyword">const</span> grayhex = {
-  focus: <span class="code-value">'AI agents'</span>,
-  platforms: [<span class="code-value">'web'</span>, <span class="code-value">'mobile'</span>],
-  interests: [<span class="code-value">'emulation'</span>, <span class="code-value">'firmware'</span>],
-};</code></pre>
+        <p class="sr-only" data-en="Demo: an agent reads project cards, adds a keyboard-accessible screenshot carousel and runs a syntax check.">Демонстрация. Агент изучает карточки проектов, добавляет галерею с навигацией с клавиатуры и проверяет синтаксис.</p>
+        <div class="terminal-log" aria-hidden="true">
+          <p class="command"><span>$</span> agent run "Improve project previews"</p>
+          <p class="agent-output">› Read project cards and screenshot sources</p>
+          <p class="agent-output">› Add an accessible screenshot carousel</p>
+          <p class="command"><span>$</span> node --check app.js</p>
+          <p class="success">✓ Syntax check passed</p>
+        </div>
+        <div class="terminal-footer" hidden>
+          <span class="terminal-stage"></span>
+          <div class="terminal-controls">
+            <button type="button" data-terminal-toggle></button>
+            <button type="button" data-terminal-replay data-en="Replay">Сначала</button>
+          </div>
+        </div>
       </aside>
+      <div class="profile-highlights" hidden></div>
     </section>
 
     <section id="projects" class="showcase" aria-labelledby="projects-title">
@@ -81,15 +95,23 @@
           <button type="button" data-filter="paused" aria-pressed="false" data-en="On hold">На паузе</button>
         </div>
       </div>
+      <div class="project-models" hidden>
+        <p id="project-models-title" data-en="AI models used in project work">AI-модели в разработке проектов</p>
+        <ul class="stack" aria-labelledby="project-models-title"></ul>
+      </div>
       <p class="sr-only" id="filter-result" role="status"></p>
       <div class="project-grid">
         <article class="project-card colabike" data-status="live" aria-labelledby="colabike-title">
-          <div class="cover"><img src="assets/covers/colabike.webp" alt="" width="800" height="360"><span class="status live" data-en="Live">Запущен</span></div>
+          <div class="cover cover-pan">
+            <img src="assets/screenshots/colabike.png" alt="" width="1564" height="1950">
+            <span class="status live" data-en="Live">Запущен</span>
+            <button class="cover-motion" type="button" hidden></button>
+          </div>
           <div class="card-content">
             <p class="category"><span data-en="Web &amp; Android">Веб и Android</span></p>
             <h3 id="colabike-title">ColaBike</h3>
             <p class="summary"><span data-en="A social network for cyclists with a personal bike garage, feed, group rides and GPX routes. Includes a web app and a native Android client.">Соцсеть для велосипедистов: личный велогараж, лента, покатушки и GPX-маршруты. Веб-версия и нативное приложение.</span></p>
-            <ul class="stack"><li>Next.js</li><li>PostgreSQL</li><li>Kotlin</li><li>Jetpack Compose</li></ul>
+            <ul class="stack"><li data-tone="violet">Next.js</li><li data-tone="blue">PostgreSQL</li><li data-tone="rose">Kotlin</li><li data-tone="green">Jetpack Compose</li></ul>
             <div class="actions card-actions">
               <a class="button project-link" href="https://colabike.ru/" target="_blank" rel="noopener noreferrer"><span data-en="Visit site">Открыть сайт</span> <span class="external-mark" aria-hidden="true"></span></a>
               <a class="button" href="https://github.com/grayhex/cola" target="_blank" rel="noopener noreferrer"><span data-en="Web">Web</span> <span class="external-mark" aria-hidden="true"></span></a>
@@ -98,37 +120,46 @@
           </div>
         </article>
         <article class="project-card mgo" data-status="live" aria-labelledby="mgo-title">
-          <div class="cover"><img src="assets/screenshots/mgo/player.webp" alt="" width="800" height="360"><span class="status live" data-en="Self-hosted">Локальный запуск</span></div>
+          <div class="cover cover-carousel" data-carousel="mgo" role="group" aria-label="Скриншоты MGO" data-en-label="MGO screenshots">
+            <img src="assets/screenshots/mgo/player.webp" alt="" width="1400" height="686">
+            <span class="status live" data-en="Self-hosted">Локальный запуск</span>
+            <button class="cover-arrow previous" type="button" data-cover-step="-1" aria-label="Предыдущий скриншот" data-en-label="Previous screenshot" hidden>‹</button>
+            <button class="cover-arrow next" type="button" data-cover-step="1" aria-label="Следующий скриншот" data-en-label="Next screenshot" hidden>›</button>
+            <output class="cover-count" hidden></output>
+          </div>
           <div class="card-content">
             <p class="category"><span data-en="Emulation">Эмуляция</span></p>
             <h3 id="mgo-title">MGO</h3>
             <p class="summary"><span data-en="Java ME, Symbian and N-Gage in the browser, with faithful handset skins, a game library and saves on your own server.">Java ME, Symbian и N-Gage в браузере: оригинальный вид телефонов, библиотека игр и сохранения на своём сервере.</span></p>
-            <ul class="stack"><li>TypeScript</li><li>React</li><li>Fastify</li><li>Docker</li></ul>
+            <ul class="stack"><li data-tone="blue">TypeScript</li><li data-tone="cyan">React</li><li data-tone="violet">Fastify</li><li data-tone="blue">Docker</li></ul>
             <div class="actions card-actions">
               <a class="button project-link" href="https://github.com/grayhex/MGO" target="_blank" rel="noopener noreferrer"><span data-en="GitHub">GitHub</span> <span class="external-mark" aria-hidden="true"></span></a>
-              <button class="button gallery-trigger" type="button" data-gallery="mgo" hidden><span data-en="Screenshots">Скриншоты</span></button>
             </div>
           </div>
         </article>
         <article class="project-card mayakina" data-status="live" aria-labelledby="mayakina-title">
-          <div class="cover"><img src="assets/covers/mayakina.webp" alt="" width="800" height="360"><span class="status live" data-en="Live">Запущен</span></div>
+          <div class="cover"><img src="assets/screenshots/mayakina.png" alt="" width="2286" height="1308"><span class="status live" data-en="Live">Запущен</span></div>
           <div class="card-content">
             <p class="category"><span data-en="Studio website">Сайт студии</span></p>
             <h3 id="mayakina-title">Mayakina</h3>
             <p class="summary"><span data-en="A design studio website featuring its interior design portfolio.">Сайт дизайн-студии с портфолио интерьерных проектов.</span></p>
-            <ul class="stack"><li>Grav CMS</li><li>PHP</li><li>Twig</li></ul>
+            <ul class="stack"><li data-tone="rose">Grav CMS</li><li data-tone="violet">PHP</li><li data-tone="green">Twig</li></ul>
             <div class="actions card-actions">
               <a class="button project-link" href="https://mayakina.ru/" target="_blank" rel="noopener noreferrer"><span data-en="Visit site">Открыть сайт</span> <span class="external-mark" aria-hidden="true"></span></a>
             </div>
           </div>
         </article>
         <article class="project-card 5gensaves" data-status="live" aria-labelledby="5gensaves-title">
-          <div class="cover"><img src="assets/covers/5gensaves.webp" alt="" width="800" height="360" loading="lazy"><span class="status live" data-en="Live">Запущен</span></div>
+          <div class="cover cover-page">
+            <img src="assets/screenshots/5gensaves/full-page.webp" alt="" width="1265" height="958" loading="lazy">
+            <span class="status live" data-en="Live">Запущен</span>
+            <button class="cover-enlarge" type="button" data-gallery="5gensaves" aria-label="Открыть скриншот всей страницы" data-en-label="Open the full page screenshot" hidden><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 7V3.5H7m6 0h3.5V7m0 6v3.5H13m-6 0H3.5V13"/></svg></button>
+          </div>
           <div class="card-content">
             <p class="category"><span data-en="Web app">Веб-приложение</span></p>
             <h3 id="5gensaves-title">5GenSaves</h3>
             <p class="summary"><span data-en="A Nintendo 64 and PlayStation 1 save archive for EverDrive and SummerCart64 flash carts, the Analogue 3D FPGA console and MemCard PRO.">Архив сохранений Nintendo 64 и PlayStation 1 для флеш-картриджей EverDrive и SummerCart64, FPGA-консоли Analogue 3D и MemCard PRO.</span></p>
-            <ul class="stack"><li>JavaScript</li><li>Python</li><li>GitHub Pages</li></ul>
+            <ul class="stack"><li data-tone="amber">JavaScript</li><li data-tone="blue">Python</li><li data-tone="violet">GitHub Pages</li></ul>
             <div class="actions card-actions">
               <a class="button project-link" href="https://grayhex.github.io/5GenSaves/" target="_blank" rel="noopener noreferrer"><span data-en="Browse archive">Открыть архив</span> <span class="external-mark" aria-hidden="true"></span></a>
               <a class="button" href="https://github.com/grayhex/5GenSaves" target="_blank" rel="noopener noreferrer"><span data-en="GitHub">GitHub</span> <span class="external-mark" aria-hidden="true"></span></a>
@@ -136,26 +167,25 @@
           </div>
         </article>
         <article class="project-card id52mod" data-status="beta" aria-labelledby="id52mod-title">
-          <div class="cover"><img src="assets/screenshots/id52mod/overview.webp" alt="" width="800" height="360" loading="lazy"><span class="status beta" data-en="Beta">Бета-тест</span></div>
+          <div class="cover"><img src="assets/screenshots/id52mod/builder.webp" alt="" width="1232" height="845" loading="lazy"><span class="status beta" data-en="Beta">Бета-тест</span></div>
           <div class="card-content">
             <p class="category"><span data-en="Firmware">Прошивка</span></p>
             <h3 id="id52mod-title">ID52Mod</h3>
             <p class="summary"><span data-en="A firmware mod for the Icom ID‑52A/E with Russian localization, an updated interface and quality-of-life features.">Модификация прошивки Icom ID‑52A/E: русский перевод, обновлённый интерфейс и функции для повседневной работы.</span></p>
-            <ul class="stack"><li>Python</li><li>Ghidra</li><li>ARM</li></ul>
+            <ul class="stack"><li data-tone="blue">Python</li><li data-tone="rose">Ghidra</li><li data-tone="cyan">ARM</li></ul>
             <div class="actions card-actions">
               <a class="button project-link" href="https://grayhex.github.io/ID52Mod/" target="_blank" rel="noopener noreferrer"><span data-en="Builder">Сборщик</span> <span class="external-mark" aria-hidden="true"></span></a>
               <a class="button" href="https://github.com/grayhex/ID52Mod" target="_blank" rel="noopener noreferrer"><span data-en="GitHub">GitHub</span> <span class="external-mark" aria-hidden="true"></span></a>
-              <button class="button gallery-trigger" type="button" data-gallery="id52mod" hidden><span data-en="Screenshots">Скриншоты</span></button>
             </div>
           </div>
         </article>
         <article class="project-card symbian" data-status="paused" aria-labelledby="symbian-title">
-          <div class="cover"><img src="assets/screenshots/symbian/yeskia.webp" alt="" width="800" height="360" loading="lazy"><span class="status paused" data-en="On hold">На паузе</span></div>
+          <div class="cover"><img src="assets/screenshots/symbian/yeskia.webp" alt="" width="1366" height="768" loading="lazy"><span class="status paused" data-en="On hold">На паузе</span></div>
           <div class="card-content">
             <p class="category"><span data-en="Symbian utilities">Утилиты для Symbian</span></p>
             <h3 id="symbian-title">YESKIA / SymPort</h3>
             <p class="summary"><span data-en="Modern tools for Symbian S60 Nokia phones, covering files, contacts, apps and backups.">Современные инструменты для Nokia на Symbian S60: работа с файлами, контактами, приложениями и резервными копиями.</span></p>
-            <ul class="stack"><li>Rust</li><li>Tauri</li><li>React</li><li>Python</li></ul>
+            <ul class="stack"><li data-tone="amber">Rust</li><li data-tone="green">Tauri</li><li data-tone="cyan">React</li><li data-tone="blue">Python</li></ul>
             <div class="actions card-actions">
               <a class="button project-link" href="https://github.com/grayhex/YESKIA" target="_blank" rel="noopener noreferrer"><span data-en="YESKIA">YESKIA</span> <span class="external-mark" aria-hidden="true"></span></a>
               <a class="button" href="https://github.com/grayhex/s60modern" target="_blank" rel="noopener noreferrer"><span data-en="s60modern">s60modern</span> <span class="external-mark" aria-hidden="true"></span></a>
@@ -165,12 +195,29 @@
         </article>
       </div>
     </section>
+    <section id="experience" class="resume-section" aria-labelledby="experience-title" hidden>
+      <div class="resume-heading">
+        <h2 id="experience-title" data-en="Experience">Опыт работы</h2>
+        <p data-en="Technology delivery and team leadership across banking, systems integration, insurance and telecom.">Запуск ИТ-продуктов и управление командами в банках, системной интеграции, страховании и телекоме.</p>
+      </div>
+      <ol class="timeline"></ol>
+    </section>
+
+    <section id="contacts" class="contact-section" aria-labelledby="contact-title">
+      <div>
+        <h2 id="contact-title" data-en="Get in touch">Связаться со мной</h2>
+        <p id="contact-intro" data-en="I'm open to discussing technology leadership roles, partnerships and development projects.">Готов обсудить руководящие роли в ИТ, сотрудничество и проекты разработки.</p>
+      </div>
+      <div class="actions contact-links">
+        <a class="button project-link" href="https://github.com/grayhex" target="_blank" rel="noopener noreferrer">GitHub <span class="external-mark" aria-hidden="true"></span></a>
+      </div>
+    </section>
   </main>
 
-  <footer id="contacts" class="site-footer">
+  <footer class="site-footer">
     <div class="container footer-inner">
       <span>Sergey Cheptov <span class="footer-handle">/ @grayhex</span></span>
-      <a href="https://github.com/grayhex" target="_blank" rel="noopener noreferrer">GitHub <span class="external-mark" aria-hidden="true"></span></a>
+      <a href="#about" data-en="Back to top">Наверх ↑</a>
     </div>
   </footer>
 
@@ -196,10 +243,10 @@
     <img src="assets/screenshots/mgo/player.webp" alt="Игровой экран" data-en-label="Game player">
     <img src="assets/screenshots/mgo/library.webp" alt="Библиотека игр" data-en-label="Game library">
     <img src="assets/screenshots/mgo/phones.webp" alt="Каталог телефонов" data-en-label="Handset catalog">
+    <img src="assets/screenshots/mgo/settings.webp" alt="Настройки MGO" data-en-label="MGO settings">
   </template>
-  <template id="id52mod-gallery">
-    <img src="assets/screenshots/id52mod/overview.webp" alt="Обзор интерфейса" data-en-label="Interface overview">
-    <img src="assets/screenshots/id52mod/themes.webp" alt="Темы FM-радио" data-en-label="FM radio themes">
+  <template id="5gensaves-gallery">
+    <img src="assets/screenshots/5gensaves/full-page.webp" alt="Каталог 5GenSaves целиком" data-en-label="Full 5GenSaves catalog">
   </template>
   <template id="symbian-gallery">
     <img src="assets/screenshots/symbian/yeskia.webp" alt="YESKIA: обзор устройства" data-en-label="YESKIA: device overview">
