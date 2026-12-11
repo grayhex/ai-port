@@ -498,12 +498,22 @@ h2 { font-size: clamp(1.55rem, 2.8vw, 2.3rem); line-height: 1.15; font-weight: 4
   filter: brightness(.82) saturate(.66) contrast(.94);
 }
 [data-theme="light"] .cover img { filter: brightness(.91) saturate(.66) contrast(.94); }
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--portfolio-bg) 32%, transparent), transparent 10% 90%, color-mix(in srgb, var(--portfolio-bg) 32%, transparent)),
+    linear-gradient(180deg, color-mix(in srgb, var(--portfolio-bg) 38%, transparent), color-mix(in srgb, var(--portfolio-bg) 15%, transparent) 23% 66%, color-mix(in srgb, var(--portfolio-bg) 54%, transparent));
+}
 .cover:has(img[hidden]) { display: none; }
 .project-card[data-project="colabike"] .cover img,
 .project-card[data-project="5gensaves"] .cover img { object-position: center top; }
 
 .cover-arrow, .cover-enlarge, .cover-count {
   position: absolute;
+  z-index: 1;
   display: grid;
   place-items: center;
   color: var(--text);
