@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0a0b12">
+  <meta name="theme-color" content="#151c28">
   <meta name="description" content="$name_ru — ИТ-лидер и бизнес-партнёр. Опыт управления ИТ-командами в финтехе, разработка с AI-агентами и портфолио проектов.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="$name_ru — Портфолио">
@@ -84,7 +84,7 @@
     </symbol>
   </svg>
   <a class="skip-link" href="#main" data-en="Skip to content">Перейти к содержимому</a>
-  <header class="site-header">
+  <header class="site-header ink-band">
     <div class="container header-inner">
       <a class="brand" href="#about" aria-label="К началу страницы" data-en-label="Back to the top"><img class="brand-icon" src="assets/favicon.png" width="32" height="32" alt=""></a>
       <nav class="nav" aria-label="Навигация" data-en-label="Navigation">
@@ -106,78 +106,86 @@
     </div>
   </header>
 
-  <main id="main" class="container">
-    <section id="about" class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <div class="hero-portrait">
-          <span class="portrait-initials" aria-hidden="true">$initials</span>
-          <img id="profile-portrait" alt="$name_ru" fetchpriority="high" hidden>
-        </div>
-        <div class="hero-bio">
-          <div class="hero-heading">
-            <h1 id="hero-title" data-en="$name_en">$name_ru</h1>
-            <p class="hero-subtitle" id="profile-role" data-en="IT leader and technology business partner">ИТ-лидер и бизнес-партнёр</p>
+  <main id="main">
+    <div class="hero-band ink-band">
+      <section id="about" class="hero container" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="hero-portrait">
+            <span class="portrait-initials" aria-hidden="true">$initials</span>
+            <img id="profile-portrait" alt="$name_ru" fetchpriority="high" hidden>
           </div>
-          <div class="hero-details">
-            <p class="hero-description" id="profile-intro" data-en="I help businesses turn complex technology initiatives into releases. I lead teams and portfolios in fintech, and use AI agents in my own software projects.">Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу командами и портфелями в финтехе, а в собственных проектах применяю AI-агентов от прототипа до тестирования и релиза.</p>
-            <div class="actions hero-actions">
-              <a class="button primary" href="#contacts"><span data-en="Get in touch">Связаться</span> <span aria-hidden="true">↓</span></a>
-              <details class="ai-access">
-                <summary class="button" data-en="Are you an AI agent?">Вы AI-агент?</summary>
-                <div class="ai-popover">
-                  <p data-en="Get the site content as Markdown">Получить содержимое в формате Markdown</p>
-                  <a href="portfolio.md" type="text/markdown">portfolio.md <span aria-hidden="true">↗</span></a>
-                </div>
-              </details>
+          <div class="hero-bio">
+            <div class="hero-heading">
+              <h1 id="hero-title" data-en="$name_en">$name_ru</h1>
+              <p class="hero-subtitle" id="profile-role" data-en="IT leader and technology business partner">ИТ-лидер и бизнес-партнёр</p>
+            </div>
+            <div class="hero-details">
+              <p class="hero-description" id="profile-intro" data-en="I help businesses turn complex technology initiatives into releases. I lead teams and portfolios in fintech, and use AI agents in my own software projects.">Помогаю бизнесу доводить сложные ИТ-инициативы до запуска. Руковожу командами и портфелями в финтехе, а в собственных проектах применяю AI-агентов от прототипа до тестирования и релиза.</p>
+              <div class="actions hero-actions">
+                <a class="button primary" href="#contacts"><span data-en="Get in touch">Связаться</span> <span aria-hidden="true">↓</span></a>
+                <details class="ai-access">
+                  <summary class="button" data-en="Are you an AI agent?">Вы AI-агент?</summary>
+                  <div class="ai-popover">
+                    <p data-en="Get the site content as Markdown">Получить содержимое в формате Markdown</p>
+                    <a href="portfolio.md" type="text/markdown">portfolio.md <span aria-hidden="true">↗</span></a>
+                  </div>
+                </details>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <aside class="terminal" aria-label="Демонстрация работы AI-агента" data-en-label="AI agent walkthrough">
-        <div class="terminal-bar">
-          <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
-          <span>grayhex@dev · ~/ai-port</span>
-          <span class="terminal-mode">AI agent</span>
-        </div>
-        <p class="sr-only" data-en="Scripted dialogues show an underspecified request followed by professional AI development sessions.">Постановочный диалог с расплывчатым запросом сменяется примерами профессиональной разработки с ИИ.</p>
-        <div class="terminal-log" aria-hidden="true"></div>
-        <div class="terminal-footer"><span class="terminal-stage"></span></div>
-      </aside>
-      <div class="profile-highlights" data-experience-only hidden></div>
-    </section>
-
-    <div id="portfolio-tabs" class="portfolio-tabs" role="tablist" aria-label="Разделы портфолио" data-en-label="Portfolio sections">
-      <button type="button" role="tab" id="tab-projects" aria-selected="true" aria-controls="projects" data-section-title="projects" data-en="Projects">Проекты</button>
-      <span class="tab-divider" data-experience-only aria-hidden="true"></span>
-      <button type="button" role="tab" id="tab-experience" aria-selected="false" aria-controls="experience" tabindex="-1" data-experience-only data-section-title="experience" data-en="Experience">Опыт работы</button>
+        <aside class="terminal" aria-label="Демонстрация работы AI-агента" data-en-label="AI agent walkthrough">
+          <div class="terminal-bar">
+            <div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span>grayhex@dev · ~/ai-port</span>
+            <span class="terminal-mode">AI agent</span>
+          </div>
+          <p class="sr-only" data-en="Scripted dialogues show an underspecified request followed by professional AI development sessions.">Постановочный диалог с расплывчатым запросом сменяется примерами профессиональной разработки с ИИ.</p>
+          <div class="terminal-log" aria-hidden="true"></div>
+          <div class="terminal-footer"><span class="terminal-stage"></span></div>
+        </aside>
+        <div class="profile-highlights" data-experience-only hidden></div>
+      </section>
     </div>
-    <section id="projects" class="showcase" role="tabpanel" aria-labelledby="tab-projects">
-      <h2 class="sr-only" id="projects-title" data-section-title="projects" data-en="Projects">Проекты</h2>
-      <div class="project-grid">
-        <!-- project cards -->
-      </div>
-    </section>
-    <section id="experience" class="resume-section" role="tabpanel" aria-labelledby="tab-experience" hidden>
-      <div class="resume-heading">
-        <h2 class="sr-only" id="experience-title" data-section-title="experience" data-en="Experience">Опыт работы</h2>
-        <p id="experience-description" data-en="Technology delivery and team leadership across banking, systems integration, insurance and telecom.">Запуск ИТ-продуктов и управление командами в банках, системной интеграции, страховании и телекоме.</p>
-      </div>
-      <ol class="timeline"></ol>
-    </section>
 
-    <section id="contacts" class="contact-section" aria-labelledby="contact-title">
-      <div class="contact-copy">
-        <span class="contact-emblem"><svg class="ui-icon" aria-hidden="true"><use href="#icon-chat"></use></svg></span>
-        <h2 id="contact-title" data-en="Get in touch">Связаться со мной</h2>
-        <p id="contact-intro" data-en="$contact_en"$contact_intro_hidden>$contact_ru</p>
+    <div class="portfolio-band">
+      <div class="container">
+        <div id="portfolio-tabs" class="portfolio-tabs" role="tablist" aria-label="Разделы портфолио" data-en-label="Portfolio sections">
+          <button type="button" role="tab" id="tab-projects" aria-selected="true" aria-controls="projects" data-section-title="projects" data-en="Projects">Проекты</button>
+          <span class="tab-divider" data-experience-only aria-hidden="true"></span>
+          <button type="button" role="tab" id="tab-experience" aria-selected="false" aria-controls="experience" tabindex="-1" data-experience-only data-section-title="experience" data-en="Experience">Опыт работы</button>
+        </div>
+        <section id="projects" class="showcase" role="tabpanel" aria-labelledby="tab-projects">
+          <h2 class="sr-only" id="projects-title" data-section-title="projects" data-en="Projects">Проекты</h2>
+          <div class="project-grid">
+            <!-- project cards -->
+          </div>
+        </section>
+        <section id="experience" class="resume-section" role="tabpanel" aria-labelledby="tab-experience" hidden>
+          <div class="resume-heading">
+            <h2 class="sr-only" id="experience-title" data-section-title="experience" data-en="Experience">Опыт работы</h2>
+            <p id="experience-description" data-en="Technology delivery and team leadership across banking, systems integration, insurance and telecom.">Запуск ИТ-продуктов и управление командами в банках, системной интеграции, страховании и телекоме.</p>
+          </div>
+          <ol class="timeline"></ol>
+        </section>
       </div>
-      <ul class="contact-links"$contact_links_hidden>
-        $contact_cards
-      </ul>
-    </section>
+    </div>
+
+    <div class="contact-band ink-band">
+      <section id="contacts" class="contact-section container" aria-labelledby="contact-title">
+        <div class="contact-copy">
+          <span class="contact-emblem"><svg class="ui-icon" aria-hidden="true"><use href="#icon-chat"></use></svg></span>
+          <h2 id="contact-title" data-en="Get in touch">Связаться со мной</h2>
+          <p id="contact-intro" data-en="$contact_en"$contact_intro_hidden>$contact_ru</p>
+        </div>
+        <ul class="contact-links"$contact_links_hidden>
+          $contact_cards
+        </ul>
+      </section>
+    </div>
   </main>
 
-  <footer class="site-footer">
+  <footer class="site-footer ink-band">
     <div class="container footer-inner">
       <span><span data-en="$name_en">$name_ru</span> <span class="footer-handle">/ @grayhex</span></span>
       <a href="#about" data-en="Back to top">Наверх ↑</a>

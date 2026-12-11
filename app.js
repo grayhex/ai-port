@@ -113,7 +113,6 @@ function updateTheme() {
     : (light ? 'Switch to dark theme' : 'Switch to light theme');
   themeButton.setAttribute('aria-label', themeLabel);
   themeButton.title = themeLabel;
-  document.querySelector('meta[name="theme-color"]').content = light ? '#f7f7fd' : '#0a0b12';
   for (const carousel of carousels) carousel.refresh();
 }
 

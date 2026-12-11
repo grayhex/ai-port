@@ -1,14 +1,16 @@
         <article class="project-card" data-project="$project_id" aria-labelledby="project-$project_id-title">
           <div class="cover" role="group" aria-labelledby="project-$project_id-title">
             <img alt="$image_alt"$image_attributes>
-            <span class="status $status_tone"$status_hidden>$status_label</span>
             <button class="cover-arrow previous" type="button" data-cover-step="-1" aria-label="Предыдущий скриншот" data-en-label="Previous screenshot" hidden>‹</button>
             <button class="cover-arrow next" type="button" data-cover-step="1" aria-label="Следующий скриншот" data-en-label="Next screenshot" hidden>›</button>
             <button class="cover-enlarge" type="button" aria-label="Увеличить скриншот" data-en-label="Enlarge screenshot" hidden><svg class="ui-icon" aria-hidden="true"><use href="#icon-expand"></use></svg></button>
             <output class="cover-count" hidden></output>
           </div>
           <div class="card-content">
-            <p class="category">$category</p>
+            <div class="project-meta">
+              <p class="category">$category</p>
+              <span class="status $status_tone"$status_hidden>$status_label</span>
+            </div>
             <h3 id="project-$project_id-title">$heading</h3>
             <div class="project-block">
               <h4><svg class="ui-icon" aria-hidden="true"><use href="#icon-target"></use></svg><span data-en="Product &amp; purpose">Продукт и цель</span></h4>

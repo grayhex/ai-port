@@ -5,6 +5,7 @@ import re
 import shutil
 from string import Template
 import sys
+from textwrap import indent
 from urllib.parse import quote, unquote, urlsplit
 
 if __package__:
@@ -147,7 +148,7 @@ def build(destination: Path) -> None:
         initials=escape("".join(part[0] for part in names["ru"].split()[:2]).upper()),
         contact_ru=escape(contact_ru), contact_en=escape(contact_en),
         contact_intro_hidden="" if contact_ru else " hidden",
-        contact_cards="\n        ".join(channels), contact_links_hidden="" if channels else " hidden",
+        contact_cards="\n          ".join(channels), contact_links_hidden="" if channels else " hidden",
     ).replace(
         '<html lang="ru" data-theme="dark">',
         f'<html lang="ru" data-theme="{default_theme}" data-english-enabled="{str(english).lower()}" '
@@ -155,8 +156,6 @@ def build(destination: Path) -> None:
         f'data-animate-projects="{str(animate_projects).lower()}">',
         1,
     )
-    if default_theme == "light":
-        html = html.replace('<meta name="theme-color" content="#0a0b12">', '<meta name="theme-color" content="#f7f7fd">')
     titles = section_titles(profile)
 
     def replace_section_title(match):
@@ -164,7 +163,7 @@ def build(destination: Path) -> None:
         return f'data-section-title="{section}" data-en="{escape(titles[section]["en"])}">{escape(titles[section]["ru"])}'
 
     html = re.sub(r'data-section-title="(projects|experience)" data-en="[^"]*">[^<]*', replace_section_title, html)
-    html = html.replace("        <!-- project cards -->\n", "".join(cards), 1)
+    html = html.replace("            <!-- project cards -->\n", indent("".join(cards), "    "), 1)
     (destination / "index.html").write_text(html, encoding="utf-8")
     (destination / "content/screenshots.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
