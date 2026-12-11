@@ -144,6 +144,7 @@ def build(destination: Path) -> None:
     contact_en = contact_description if isinstance(contact_description, str) else contact_description.get("en") or contact_ru
     channels = contact_links(contacts["links"])
     html = Template((ROOT / "index.html").read_text(encoding="utf-8")).substitute(
+        theme_color="#eaecf0" if default_theme == "light" else "#151c28",
         name_ru=escape(names["ru"]), name_en=escape(names["en"]),
         initials=escape("".join(part[0] for part in names["ru"].split()[:2]).upper()),
         contact_ru=escape(contact_ru), contact_en=escape(contact_en),

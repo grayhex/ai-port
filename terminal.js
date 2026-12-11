@@ -121,16 +121,37 @@
     ],
   ];
 
-  const intake = {
-    id: 'intake', mode: ['Быстрый старт', 'Quick start'], length: 10, duration: 10_000, pause: 0, breakAt: 8_900,
-    rows: [
+  const intake = {id: 'intake', mode: ['Быстрый старт', 'Quick start'], length: 10.6, duration: 10_600, pause: 0, breakAt: 9_000};
+  const intakeSessions = [
+    [
       row(0, 'prompt', 'Сделай сервис как у конкурентов. Добавь ИИ и сразу в прод.', 'Build something like our competitors. Add AI and ship it straight to production.'),
       row(2.4, 'agent', 'Какой сценарий главный? Как поймём, что всё работает?', 'What is the main workflow? How will we know it works?'),
       row(4.5, 'prompt', 'Реши сам. Тесты потом.', 'Decide for me. Tests can wait.'),
       row(6, 'code', 'scope = undefined  // acceptance = undefined'),
       row(7, 'halt', 'Релиз остановлен. Нечем подтвердить результат.', 'Release stopped. There is no way to verify the result.'),
     ],
-  };
+    [
+      row(0, 'prompt', 'Собери красивый дашборд. Возьми любые цифры.', 'Build a polished dashboard. Use whatever numbers you find.'),
+      row(2.4, 'agent', 'Какую метрику считаем и по каким событиям?', 'Which metric should we calculate, and from which events?'),
+      row(4.5, 'prompt', 'Разберёмся после презентации.', 'We’ll figure it out after the presentation.'),
+      row(6, 'check', 'metric source · unknown'),
+      row(7, 'halt', 'Проверить цифры не удалось. Демо поставлено на паузу.', 'The numbers could not be verified. The demo is on hold.'),
+    ],
+    [
+      row(0, 'prompt', 'Обнови API прямо в проде. Релиз нужен сейчас.', 'Update the API directly in production. We need the release now.'),
+      row(2.4, 'agent', 'Как проверим клиентов? Как откатимся при ошибке?', 'How will we verify existing clients? What is the rollback plan?'),
+      row(4.5, 'prompt', 'Это маленькая правка. Пропусти стенд.', 'It’s a small change. Skip staging.'),
+      row(6, 'check', 'release gate · no verified build'),
+      row(7, 'halt', 'Выпуск остановлен до проверки сборки и отката.', 'Release held until the build and rollback are verified.'),
+    ],
+    [
+      row(0, 'prompt', 'Импортируй весь справочник. Формат файла вроде тот же.', 'Import the entire catalogue. The file format should be the same.'),
+      row(2.4, 'agent', 'Что считается дублем? Можно сначала прогнать копию?', 'What counts as a duplicate? Can we run against a copy first?'),
+      row(4.5, 'prompt', 'Залей всё. Дубли уберём потом.', 'Load it all. We’ll remove duplicates later.'),
+      row(6, 'code', 'importMode = "overwrite"  // no mapping'),
+      row(7, 'halt', 'Импорт остановлен. Правила обновления не заданы.', 'Import cancelled. Update rules have not been defined.'),
+    ],
+  ];
 
   const professionalSessions = [
     {
@@ -238,9 +259,10 @@
   ];
 
   const classic = {id: 'classic', mode: ['Быстрый прототип', 'Quick prototype'], length: 180, duration: 42_000};
-  const playlist = [intake, ...professionalSessions.slice(0, 3), classic, ...professionalSessions.slice(3), classic];
-  const sessionKey = 'grayhex-agent-session';
   const cooldown = 15_000;
+  const professionalStart = takeTurn('grayhex-agent-professional-start', professionalSessions.length);
+  const featured = [...professionalSessions.slice(professionalStart), ...professionalSessions.slice(0, professionalStart)];
+  const playlist = [intake, ...featured.slice(0, 3), classic, ...featured.slice(3), classic];
   const limit = row(0, 'limit',
     'Лимит токенов в 5-часовом окне подписки. Новый сеанс через 15 секунд.',
     'Token limit for the 5-hour subscription window. A new session starts in 15 seconds.');
@@ -268,33 +290,34 @@
     halt: ['Релиз остановлен', 'Release stopped'],
     limit: ['Ожидание следующей сессии', 'Waiting for the next session'],
   };
-  let classicIndex = 0;
-  try {
-    const saved = Number(localStorage.getItem(sessionKey));
-    if (Number.isInteger(saved) && saved >= 0) classicIndex = saved % classicSessions.length;
-  } catch {
-    // The rotation also works without storage.
-  }
   let index = 0;
   let start = performance.now();
   let hiddenAt = document.hidden ? start : null;
-  let session = intake;
+  let session = prepareSession(intake);
   let displayed = '';
+
+  function takeTurn(key, count) {
+    try {
+      const saved = Number(localStorage.getItem(key));
+      const current = Number.isSafeInteger(saved) && saved >= 0 ? saved % count : 0;
+      localStorage.setItem(key, String((current + 1) % count));
+      return current;
+    } catch {
+      return Math.floor(Math.random() * count);
+    }
+  }
+
+  function prepareSession(next) {
+    const session = {length: 48, duration: 48_000, pause: cooldown, ...next};
+    if (next === intake) session.rows = intakeSessions[takeTurn('grayhex-agent-intro', intakeSessions.length)];
+    if (next === classic) session.rows = classicSessions[takeTurn('grayhex-agent-session', classicSessions.length)];
+    return session;
+  }
 
   function advance() {
     start += session.duration + session.pause;
     index = (index + 1) % playlist.length;
-    const next = playlist[index];
-    session = {length: 48, duration: 48_000, pause: next === intake ? 0 : cooldown, ...next};
-    if (next === classic) {
-      session.rows = classicSessions[classicIndex];
-      classicIndex = (classicIndex + 1) % classicSessions.length;
-      try {
-        localStorage.setItem(sessionKey, String(classicIndex));
-      } catch {
-        // Rotation within the current page does not depend on storage.
-      }
-    }
+    session = prepareSession(playlist[index]);
     displayed = '';
   }
 

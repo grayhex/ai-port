@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#151c28">
+  <meta name="theme-color" content="$theme_color">
   <meta name="description" content="$name_ru — ИТ-лидер и бизнес-партнёр. Опыт управления ИТ-командами в финтехе, разработка с AI-агентами и портфолио проектов.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="$name_ru — Портфолио">
@@ -84,7 +84,7 @@
     </symbol>
   </svg>
   <a class="skip-link" href="#main" data-en="Skip to content">Перейти к содержимому</a>
-  <header class="site-header ink-band">
+  <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="#about" aria-label="К началу страницы" data-en-label="Back to the top"><img class="brand-icon" src="assets/favicon.png" width="32" height="32" alt=""></a>
       <nav class="nav" aria-label="Навигация" data-en-label="Navigation">
@@ -107,7 +107,7 @@
   </header>
 
   <main id="main">
-    <div class="hero-band ink-band">
+    <div class="hero-band">
       <section id="about" class="hero container" aria-labelledby="hero-title">
         <div class="hero-copy">
           <div class="hero-portrait">
@@ -141,7 +141,12 @@
             <span class="terminal-mode">AI agent</span>
           </div>
           <p class="sr-only" data-en="Scripted dialogues show an underspecified request followed by professional AI development sessions.">Постановочный диалог с расплывчатым запросом сменяется примерами профессиональной разработки с ИИ.</p>
-          <div class="terminal-log" aria-hidden="true"></div>
+          <div class="terminal-screen" aria-hidden="true">
+            <div class="terminal-log"></div>
+            <svg class="terminal-fracture" viewBox="0 0 600 200" preserveAspectRatio="none" focusable="false">
+              <path pathLength="1" d="M-8 46 95 75 145 58 195 103 267 79 307 112 369 94 416 127 473 118 607 159 M195 103l-21 34 14 29-15 38 M307 112l21 32-17 29 8 31 M369 94l22-27-8-26 16-28 M95 75 75 111 38 125"/>
+            </svg>
+          </div>
           <div class="terminal-footer"><span class="terminal-stage"></span></div>
         </aside>
         <div class="profile-highlights" data-experience-only hidden></div>

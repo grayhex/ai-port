@@ -113,6 +113,7 @@ function updateTheme() {
     : (light ? 'Switch to dark theme' : 'Switch to light theme');
   themeButton.setAttribute('aria-label', themeLabel);
   themeButton.title = themeLabel;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
   for (const carousel of carousels) carousel.refresh();
 }
 
@@ -372,7 +373,8 @@ function renderExperience(experience) {
       for (const milestone of job.milestones) {
         const item = document.createElement('li');
         const graphic = element('span', '', 'milestone-icon');
-        graphic.append(icon(milestone.icon || 'check'));
+        item.dataset.icon = milestone.icon || 'check';
+        graphic.append(icon(item.dataset.icon));
         const body = document.createElement('div');
         if (milestone.title) body.append(element('strong', localText(milestone.title)));
         body.append(element('p', localText(milestone.description ?? milestone)));
