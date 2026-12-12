@@ -1,3 +1,8 @@
+const hosted = typeof githubEditor !== 'undefined';
+const studio = document.querySelector('#studio');
+const loginPanel = document.querySelector('#login-panel');
+const logout = document.querySelector('#logout');
+let resumePdf;
 const outlet = document.querySelector('#editor');
 const navigation = document.querySelector('#navigation');
 const publishButton = document.querySelector('#publish');
@@ -183,9 +188,7 @@ function imagePicker(label, multiple, process) {
       input.value = '';
       return;
     }
-    busy = true;
-    publishButton.disabled = true;
-    refreshButton.disabled = true;
+    setBusy(true);
     try {
       const results = await Promise.all(files.map(readFile));
       process(results);
@@ -195,9 +198,7 @@ function imagePicker(label, multiple, process) {
       say(error.message, true);
       input.value = '';
     } finally {
-      busy = false;
-      publishButton.disabled = !dirty;
-      refreshButton.disabled = false;
+      setBusy(false);
     }
   });
   field.append(node('span', label), input);
@@ -228,7 +229,9 @@ function readFile(file) {
 function picture(item, className) {
   const image = node('img', '', className);
   image.alt = item.name || item.path.split('/').at(-1);
-  image.src = item.preview || '/api/image?' + new URLSearchParams({revision: state.revision, path: item.path});
+  image.src = item.preview || (hosted
+    ? 'https://raw.githubusercontent.com/grayhex/ai-port/' + state.revision + '/' + item.path.split('/').map(encodeURIComponent).join('/')
+    : '/api/image?' + new URLSearchParams({revision: state.revision, path: item.path}));
   return image;
 }
 
@@ -335,6 +338,10 @@ function projectFields(container) {
     bilingual(project.status, 'label', 'Текст статуса на карточке'),
     choice('Цвет статуса', project.status.tone, {live: 'Зелёный', beta: 'Янтарный', paused: 'Фиолетовый'},
       (value) => { project.status.tone = value; }),
+    bilingual(project, 'summary', 'Краткое описание на карточке (если пусто, используется полный текст)', true),
+    plain('Архитектура · до трёх узлов через запятую', project.architecture?.join(', '), value => {
+      project.architecture = value.split(',').map(s => s.trim()).filter(Boolean);
+    }, {placeholder: 'Android, API, PostgreSQL'}),
     bilingual(project, 'description', 'Продукт и цель', true),
     bilingual(project, 'development', 'Разработка', true));
   const technologies = listEditor('Технологии', project.technologies, () => ({label: '', tone: ''}), (item) => [
@@ -377,6 +384,7 @@ function aboutFields(container) {
     render();
   }, 'delete'));
   panel.append(bilingual(intro, 'name', 'Имя и фамилия'), files, bilingual(intro, 'role', 'Должность / сфера'),
+    bilingual(intro, 'availability', 'Статус в шапке (оставьте пустым, чтобы скрыть)'),
     bilingual(intro, 'description', 'Текст обо мне', true),
     bilingual(intro, 'experienceDescription', 'Вводный текст блока опыта', true));
   container.append(panel,
@@ -396,6 +404,8 @@ function aboutFields(container) {
       return [
         bilingual(item, 'value', 'Показатель'),
         bilingual(item, 'label', 'Подпись'),
+        choice('Переход по нажатию', item.target || 'experience', {projects: 'Проекты', experience: 'Опыт'},
+          value => { item.target = value; }),
         choice('Цветовой акцент', item.tone, tones, (value) => { item.tone = value; }),
         choice('Микроанимация', item.motion ?? 'none',
           {none: 'Без анимации', lift: 'Подъём', pulse: 'Подсветка', tilt: 'Наклон'},
@@ -557,6 +567,41 @@ function settingsFields(container) {
     }, 'delete'));
   }
   container.append(panel, markdown);
+  if (hosted) {
+    const pdf = node('section', '', 'panel');
+    const picker = node('input');
+    picker.type = 'file';
+    picker.accept = 'application/pdf,.pdf';
+    picker.addEventListener('change', async () => {
+      const file = picker.files[0];
+      if (!file || busy) return;
+      setBusy(true);
+      try {
+        if (file.size > bytesPerImage || await file.slice(0,5).text() !== '%PDF-') {
+          throw new Error('Выберите PDF-файл размером до 8 МБ.');
+        }
+        resumePdf = await new Promise((resolve,reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result.split(',')[1]);
+          reader.onerror = () => reject(new Error('Не удалось прочитать PDF.'));
+          reader.readAsDataURL(file);
+        });
+        markChanged();
+        render();
+      } catch (error) {
+        say(error.message,true);
+      } finally {
+        setBusy(false);
+      }
+    });
+    pdf.append(node('h3', 'Краткое резюме в PDF'),
+      node('p', 'PDF публикуется отдельным файлом при включённом опыте. При изменении текста обновите и сам файл.', 'muted'), picker);
+    if (resumePdf ?? state.hasPdf) {
+      pdf.append(node('p', resumePdf ? 'Новый PDF готов к публикации.' : 'PDF загружен.'),
+        action('Убрать PDF', () => { resumePdf = ''; markChanged(); render(); }, 'delete'));
+    }
+    container.append(pdf);
+  }
 }
 
 const sections = {
@@ -583,6 +628,7 @@ function connectionError(message) {
 }
 
 async function request(path, {headers, ...options} = {}) {
+  if (hosted) return path === '/api/state' ? githubEditor.read() : githubEditor.publish(JSON.parse(options.body));
   let response;
   try {
     response = await fetch(path, {...options, redirect: 'manual', headers: {Accept: 'application/json', ...headers}});
@@ -633,7 +679,7 @@ async function saveDraft() {
       sessionStorage.setItem('portfolio-draft', key);
     }
     await draftStore('readwrite', (store) => store.put({state, galleries, galleryEdits, logoUploads,
-      highlightUploads, profilePhoto, resumeMarkdown, section, selectedProject, openJobs}, key));
+      highlightUploads, profilePhoto, resumeMarkdown, resumePdf, section, selectedProject, openJobs}, key));
     return true;
   } catch {
     return false;
@@ -655,7 +701,7 @@ async function restoreDraft() {
   } catch {}
   if (!draft || draft.state.login !== state.login) return;
 
-  ({state, galleries, galleryEdits, logoUploads, highlightUploads, profilePhoto, resumeMarkdown,
+  ({state, galleries, galleryEdits, logoUploads, highlightUploads, profilePhoto, resumeMarkdown, resumePdf,
     section, selectedProject, openJobs} = draft);
   const screenshots = Object.values(galleries).flatMap((modes) => Object.values(modes).flat());
   for (const image of [...screenshots, ...logoUploads.values(), ...highlightUploads.values(), profilePhoto]) {
@@ -681,8 +727,8 @@ async function load(afterPublish = false) {
   logoUploads = new Map();
   highlightUploads = new Map();
   profilePhoto = null;
-  resumeMarkdown = undefined;
-  if (!Object.hasOwn(state.profile.projects, selectedProject)) selectedProject = Object.keys(state.profile.projects)[0];
+  resumeMarkdown = resumePdf = undefined;
+  if (!Object.hasOwn(state.profile.projects, selectedProject)) selectedProject = state.profile.projectOrder?.[0] ?? Object.keys(state.profile.projects)[0];
   dirty = false;
   document.querySelector('#account').textContent = `@${result.login} · grayhex/ai-port`;
   render();
@@ -698,6 +744,7 @@ navigation.addEventListener('click', (event) => {
 
 function setBusy(value) {
   busy = value;
+  logout.disabled = value;
   outlet.inert = value;
   navigation.inert = value;
   publishButton.disabled = value || !dirty;
@@ -720,6 +767,11 @@ refreshButton.addEventListener('click', async () => {
 publishButton.addEventListener('click', async () => {
   if (!dirty || busy) return;
   setBusy(true);
+  if (Object.values(state.profile.projects).some(project => project.architecture?.length > 3)) {
+    say('В схеме проекта может быть не более трёх узлов.', true);
+    setBusy(false);
+    return;
+  }
   say('Сохраняю изменения в GitHub…');
   const savedDraft = await saveDraft();
   try {
@@ -741,7 +793,7 @@ publishButton.addEventListener('click', async () => {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({revision: state.revision, profile: state.profile, galleries: edits,
-        logos, highlightIcons, profilePhoto: profilePhoto?.upload, resumeMarkdown}),
+        logos, highlightIcons, profilePhoto: profilePhoto?.upload, resumeMarkdown, resumePdf}),
     });
     if (typeof result.changed !== 'boolean' || typeof result.revision !== 'string') {
       throw connectionError('Редактор не подтвердил публикацию. Проверьте доступ и повторите запрос здесь.');
@@ -772,4 +824,55 @@ window.addEventListener('beforeunload', (event) => {
 });
 
 setBusy(true);
-load().then(restoreDraft).catch(showRequestError).finally(() => setBusy(false));
+if (hosted) {
+  const form = document.querySelector('#login-form');
+  const input = document.querySelector('#token');
+  const message = document.querySelector('#login-status');
+  if (window.top === window.self && window.isSecureContext) {
+    loginPanel.hidden = false;
+    input.focus();
+  } else {
+    document.body.replaceChildren(node('p','Откройте редактор в отдельной вкладке по HTTPS.'));
+  }
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    if (!input.value.trim().startsWith('github_pat_')) {
+      message.textContent = 'Используйте fine-grained token, начинающийся с github_pat_.';
+      input.value = '';
+      return;
+    }
+    message.textContent = 'Проверяю доступ в GitHub…';
+    button.disabled = true;
+    input.disabled = true;
+    try {
+      const login = githubEditor.login(input.value);
+      input.value = '';
+      await login;
+      await load();
+      await restoreDraft();
+      loginPanel.hidden = true;
+      studio.hidden = logout.hidden = false;
+      setBusy(false);
+    } catch (error) {
+      githubEditor.logout();
+      message.textContent = error.message;
+    } finally {
+      input.disabled = button.disabled = false;
+    }
+  });
+  logout.addEventListener('click', async () => {
+    if (dirty && !await saveDraft() && !confirm('Не удалось сохранить черновик. Выйти без сохранения?')) return;
+    dirty = false;
+    githubEditor.logout();
+    location.reload();
+  });
+  window.addEventListener('pagehide', () => { input.value = ''; githubEditor.logout(); studio.hidden = true; });
+  window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+} else if (!document.querySelector('script[src="github.js"]')) {
+  studio.hidden = false;
+  load().then(restoreDraft).catch(showRequestError).finally(() => setBusy(false));
+} else {
+  document.body.replaceChildren(node('p','Не удалось загрузить модуль GitHub. Обновите страницу.'));
+}

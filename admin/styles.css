@@ -126,3 +126,14 @@ textarea { resize: vertical; min-height: 86px; }
   .translated { grid-template-columns: 1fr; }
   .panel { padding: 10px; }
 }
+[hidden] {display:none!important}
+#login-panel {
+  width:min(440px,92vw); margin:12vh auto 0; padding:32px;
+  background:var(--surface); border:1px solid var(--border); border-radius:12px;
+}
+#login-panel p, #login-panel details {margin:14px 0}
+#login-panel form {display:grid;gap:12px;margin:26px 0}
+#login-panel input {min-width:0}
+#login-panel a, #login-panel summary {color:var(--accent)}
+#login-panel summary {cursor:pointer}
+#login-status {color:var(--error)}
