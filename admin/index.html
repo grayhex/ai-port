@@ -4,17 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: https://raw.githubusercontent.com; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
   <title>Редактор портфолио</title>
-  <link rel="stylesheet" href="/styles.css">
-  <script defer src="/editor.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <!-- github -->
+  <script defer src="editor.js"></script>
 </head>
 <body>
+  <section id="login-panel" hidden>
+    <h1>Редактор портфолио</h1>
+    <p>Вход для владельца <strong>grayhex/ai-port</strong></p>
+    <form id="login-form" autocomplete="off">
+      <label for="token">GitHub fine-grained token</label>
+      <input id="token" type="password" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
+      <button class="primary" type="submit">Войти</button>
+    </form>
+    <p id="login-status" role="status" aria-live="polite"></p>
+    <p class="muted">Токен отправляется только в GitHub API и хранится в памяти вкладки до выхода или перезагрузки. Пароль от GitHub здесь не нужен.</p>
+    <details>
+      <summary>Как получить токен</summary>
+      <p><a href="https://github.com/settings/personal-access-tokens/new?name=Portfolio%20editor&amp;target_name=grayhex&amp;contents=write" target="_blank" rel="noopener noreferrer">Создайте токен в GitHub</a>. Выберите Only select repositories → grayhex/ai-port. В Repository permissions укажите Contents → Read and write. Остальные разрешения оставьте по умолчанию.</p>
+    </details>
+  </section>
+  <div id="studio" hidden>
   <header class="topbar">
     <div>
       <h1>Редактор портфолио</h1>
       <p id="account"></p>
     </div>
     <div class="publish-actions">
+      <button type="button" id="logout" hidden>Выйти</button>
       <button type="button" id="refresh" disabled>Обновить</button>
       <button type="button" id="publish" class="primary" disabled>Опубликовать изменения</button>
     </div>
@@ -32,6 +53,7 @@
       <p id="reconnect" hidden><a href="/" target="_blank" rel="noopener noreferrer">Открыть редактор в новой вкладке</a></p>
       <div id="editor"></div>
     </main>
+  </div>
   </div>
 </body>
 </html>

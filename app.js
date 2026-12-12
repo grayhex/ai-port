@@ -1,3 +1,61 @@
+const $ = (q) => document.querySelector(q),
+  all = (q) => [...document.querySelectorAll(q)];
+const icons = {
+  up: 'M12 21V3M5 10l7-7 7 7',
+  ne: 'M5 19 19 5M6 5h13v13',
+  left: 'm15 5-7 7 7 7',
+  right: 'm9 5 7 7-7 7',
+  arrow: 'M3 12h17m-6-6 6 6-6 6',
+  down: 'M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4',
+  bot: 'M4 7h16v13H4zM12 3v4M9 12v2m6-2v2M1 12v3m22-3v3M9 17h6',
+  term: 'M3 5l7 7-7 7m10-1h8',
+};
+const inlineIcon = (key, s = 17) =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[key]}"/></svg>`;
+all('[data-icon]').forEach(
+  (x) => (x.innerHTML = inlineIcon(x.dataset.icon, x.dataset.icon === 'bot' ? 20 : 17)),
+);
+const seq = (n, fn) => Array.from({ length: n }, (_, i) => fn(i)).join('');
+$('#mesh').innerHTML = seq(
+  39,
+  (i) =>
+    `<path d="M-50 ${155 + i * 6} C 130 ${-100 + i * 9},280 ${510 - i * 6},690 ${80 + i * 6}" stroke="currentColor" stroke-width=".58" fill="none"/>`,
+);
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  $('.intro').onpointermove = (e) => {
+    if (e.pointerType === 'mouse')
+      $('#mesh').style.transform =
+        'translate(' +
+        (e.clientX / innerWidth - 0.5) * 18 +
+        'px,' +
+        (e.clientY / innerHeight - 0.25) * 14 +
+        'px)';
+  };
+function art(j) {
+  const forms = [
+    () => seq(12, (i) => `<path d="M52 ${5 + 4 * i}l43 22-43 22-43-22z" opacity="${0.95 - i * 0.05}"/>`),
+    () =>
+      seq(
+        28,
+        (i) =>
+          `<ellipse cx="50" cy="50" rx="39" ry="15" transform="rotate(${i * 6.43} 50 50)" opacity=".74"/>`,
+      ),
+    () =>
+      seq(
+        12,
+        (i) =>
+          `<path d="M${8 + i * 6.4} ${67 - i * 4.6}l13-7 5 2.5v${16 + i * 4.6}l-13 7-5-2.5zm0 0 5 2.5 13-7m-13 7v${16 + i * 4.6}" opacity="${0.36 + i * 0.05}"/>`,
+      ),
+    () =>
+      seq(
+        19,
+        (i) =>
+          `<ellipse cx="50" cy="50" rx="40" ry="14" transform="translate(0 ${i * 2 - 18}) rotate(-28 50 50)" opacity="${0.42 + i * 0.028}"/>`,
+      ),
+  ];
+  return `<svg viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width=".85" aria-hidden="true">${forms[j]()}</svg>`;
+}
+
 const root = document.documentElement;
 const englishEnabled = root.dataset.englishEnabled !== 'false';
 const showExperience = root.dataset.showExperience !== 'false';
@@ -88,6 +146,15 @@ window.addEventListener('hashchange', () => {
   requestAnimationFrame(() => tabList.scrollIntoView());
 });
 
+document.addEventListener('click', event => {
+  const anchor = event.target.closest('a[href="#experience"], a[href="#projects"]');
+  if (!anchor || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  selectTab(anchor.hash.slice(1));
+  history.replaceState(null, '', '#' + activeTab);
+  tabList.scrollIntoView();
+});
+
 const aiAccess = document.querySelector('.ai-access');
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape' || !aiAccess.open) return;
@@ -113,7 +180,7 @@ function updateTheme() {
     : (light ? 'Switch to dark theme' : 'Switch to light theme');
   themeButton.setAttribute('aria-label', themeLabel);
   themeButton.title = themeLabel;
-  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--bg').trim();
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--base').trim();
   for (const carousel of carousels) carousel.refresh();
 }
 
@@ -132,6 +199,7 @@ function setLanguage(next) {
   }
   renderProfile();
   updateTheme();
+  document.dispatchEvent(new Event('portfolio-language'));
 }
 
 themeButton.addEventListener('click', () => {
@@ -200,6 +268,7 @@ const carousels = projectCards.map((card) => {
     const otherTheme = root.dataset.theme === 'dark' ? 'light' : 'dark';
     frames = [lists[root.dataset.theme], lists[otherTheme], fallback].find((list) => list?.length) ?? [];
     enlarge.hidden = !supportsDialog || !frames.length;
+    cover.hidden = !frames.length;
     if (!frames.length) return;
     index = Math.min(index, frames.length - 1);
     const title = card.querySelector('h3').textContent;
@@ -424,7 +493,9 @@ function renderProjects(projects) {
       status.className = 'status';
       if (['live', 'beta', 'paused'].includes(project.status.tone)) status.classList.add(project.status.tone);
     }
-    card.querySelector('.summary').textContent = localText(project.description);
+    card.querySelector('.summary').textContent = localText(project.summary) || localText(project.description);
+    card.querySelector('.description').textContent = localText(project.description);
+    card.querySelector('.development-title').hidden = !localText(project.development);
     const development = card.querySelector('.development');
     development.textContent = localText(project.development);
     development.hidden = !development.textContent;
@@ -466,6 +537,7 @@ function renderLinks(items) {
 function renderProfile() {
   if (!profileData) return;
   const {intro, experience, projects} = profileData;
+  document.querySelector('nav [data-experience-only]').hidden = !showExperience || !experience.length;
   if (intro.photo && portrait.getAttribute('src') !== intro.photo) {
     portrait.src = intro.photo;
   } else if (!intro.photo) {
@@ -475,25 +547,26 @@ function renderProfile() {
   if (intro.experienceDescription) document.querySelector('#experience-description').textContent = localText(intro.experienceDescription);
   document.querySelector('#profile-role').textContent = localText(intro.role);
   document.querySelector('#profile-intro').textContent = localText(intro.description);
-  const defaultIcons = ['target', 'layers', 'check', 'code', 'box', 'bot'];
-  highlights.replaceChildren(...intro.highlights.map(({value, label, tone, motion, icon: illustration}, index) => {
-    const item = element('div', '', 'highlight-card');
-    if (tone) item.dataset.tone = tone;
-    if (motion) item.dataset.motion = motion;
-    const graphic = element('span', '', 'highlight-icon');
-    graphic.setAttribute('aria-hidden', 'true');
-    graphic.append(icon(defaultIcons[index % defaultIcons.length]));
+  for (const [tab, count] of [[tabs[0], projectCards.length], [experienceTab, experience.length]]) {
+    tab.dataset.count = String(count).padStart(2, '0');
+  }
+  highlights.replaceChildren(...intro.highlights.map(({value, label, tone, motion, icon: illustration, target}, index) => {
+    const item = element('a', '', 'stat');
+    item.href = target === 'projects' ? '#projects' : '#experience';
+    item.dataset.tone = tone || '';
+    item.dataset.motion = motion || 'none';
+    item.innerHTML = art(index % 4);
     if (illustration) {
-      const image = document.createElement('img');
+      const image = element('img', '');
       image.alt = '';
-      image.hidden = true;
-      image.addEventListener('load', () => { image.hidden = false; });
       image.src = illustration;
-      graphic.append(image);
+      item.replaceChildren(image);
     }
-    const copy = element('div', '', 'highlight-copy');
-    copy.append(element('strong', localText(value)), element('span', localText(label)));
-    item.append(graphic, copy);
+    const text = localText(value);
+    const number = element('strong', text.replace(/\+$/, ''));
+    if (text.endsWith('+')) number.append(element('span', '+'));
+    if (text.length > 7) number.className = 'long';
+    item.append(number, element('small', localText(label)));
     return item;
   }));
   highlights.hidden = !intro.highlights.length;
@@ -546,3 +619,58 @@ selectTab(activeTab);
 if (location.hash === '#experience' && showExperience) requestAnimationFrame(() => tabList.scrollIntoView());
 setLanguage(language);
 preferences.hidden = false;
+
+const detail = document.querySelector('#detail');
+if (supportsDialog) for (const card of projectCards) {
+  const trigger = card.querySelector('.detailBtn');
+  const content = card.querySelector('.case-content');
+  content.hidden = true;
+  trigger.hidden = false;
+  trigger.addEventListener('click', () => {
+    const header = element('div', '', 'casebar');
+    const title = element('h2', card.querySelector('h3').textContent);
+    title.id = 'caseTitle';
+    const close = element('button', '×', 'close');
+    close.setAttribute('aria-label', language === 'ru' ? 'Закрыть' : 'Close');
+    close.onclick = () => detail.close();
+    header.append(title, close);
+    const body = content.cloneNode(true);
+    body.className = 'caseBody';
+    body.hidden = false;
+    const links = body.querySelector('.links');
+    const project = profileData?.projects[card.dataset.project];
+    if (project?.architecture?.length) {
+      const diagram = element('div', '', 'diagram');
+      project.architecture.forEach((text, index) => {
+        if (index) diagram.append(element('div', '', 'wire'));
+        const block = element('div', '', 'node');
+        block.append(icon(['code', 'layers', 'database'][index]), document.createTextNode(text));
+        diagram.append(block);
+      });
+      links.before(diagram);
+    }
+    links.before(card.querySelector('.stack').cloneNode(true));
+    if (project?.links) {
+      const items = renderLinks(project.links);
+      for (const link of items) {
+        if (new URL(link.href).hostname === 'github.com' && !/^GitHub\b/i.test(link.textContent)) {
+          link.prepend('GitHub · ');
+        }
+      }
+      links.replaceChildren(...items);
+    }
+    const enlarge = card.querySelector('.cover-enlarge');
+    if (!enlarge.hidden) {
+      const screenshots = element('button', language === 'ru' ? 'Скриншоты' : 'Screenshots', 'secondary');
+      screenshots.append(icon('expand'));
+      screenshots.onclick = () => enlarge.click();
+      links.prepend(screenshots);
+    }
+    detail.replaceChildren(header, body);
+    detail.showModal();
+    detail.scrollTop = 0;
+  });
+}
+detail.addEventListener('click', e => {
+  if (e.target === detail && !detail.matches(':hover')) detail.close();
+});

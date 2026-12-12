@@ -1,26 +1,28 @@
-        <article class="project-card" data-project="$project_id" aria-labelledby="project-$project_id-title">
+        <article class="project-card card" data-project="$project_id" aria-labelledby="project-$project_id-title">
+          <div class="cardTop">
+            <h3 id="project-$project_id-title">$heading</h3>
+            <span class="status $status_tone"$status_hidden>$status_label</span>
+          </div>
           <div class="cover" role="group" aria-labelledby="project-$project_id-title">
             <img alt="$image_alt"$image_attributes>
-            <button class="cover-arrow previous" type="button" data-cover-step="-1" aria-label="Предыдущий скриншот" data-en-label="Previous screenshot" hidden>‹</button>
-            <button class="cover-arrow next" type="button" data-cover-step="1" aria-label="Следующий скриншот" data-en-label="Next screenshot" hidden>›</button>
-            <button class="cover-enlarge" type="button" aria-label="Увеличить скриншот" data-en-label="Enlarge screenshot" hidden><svg class="ui-icon" aria-hidden="true"><use href="#icon-expand"></use></svg></button>
-            <output class="cover-count" hidden></output>
+            <button class="cover-enlarge" type="button" aria-label="Увеличить скриншот" data-en-label="Enlarge screenshot" hidden></button>
+            <div class="pager">
+              <button type="button" data-cover-step="-1" aria-label="Предыдущий скриншот" data-en-label="Previous screenshot" data-icon="left" hidden></button>
+              <output class="cover-count" hidden></output>
+              <button type="button" data-cover-step="1" aria-label="Следующий скриншот" data-en-label="Next screenshot" data-icon="right" hidden></button>
+            </div>
           </div>
-          <div class="card-content">
-            <div class="project-meta">
-              <p class="category">$category</p>
-              <span class="status $status_tone"$status_hidden>$status_label</span>
-            </div>
-            <h3 id="project-$project_id-title">$heading</h3>
-            <div class="project-block">
-              <h4><svg class="ui-icon" aria-hidden="true"><use href="#icon-target"></use></svg><span data-en="Product &amp; purpose">Продукт и цель</span></h4>
-              <p class="summary">$description</p>
-            </div>
-            <div class="project-block">
-              <h4><svg class="ui-icon" aria-hidden="true"><use href="#icon-code"></use></svg><span data-en="Engineering">Разработка</span></h4>
-              <p class="development"$development_hidden>$development</p>
-              <ul class="stack">$stack</ul>
-              <div class="project-source-links">$sources</div>
-            </div>
+          <p class="summary">$summary</p>
+          <div class="foot">
+            <ul class="stack tags">$stack</ul>
+            <button class="detailBtn" hidden><span data-en="Case study">Разбор проекта</span><span data-icon="arrow"></span></button>
+          </div>
+          <div class="case-content">
+            <p class="category">$category</p>
+            <h3 data-en="Purpose and audience">Для кого и зачем</h3>
+            <p class="description">$description</p>
+            <h3 class="development-title" data-en="Engineering"$development_hidden>Как устроено</h3>
+            <p class="development"$development_hidden>$development</p>
+            <div class="project-source-links links">$sources</div>
           </div>
         </article>

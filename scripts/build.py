@@ -93,6 +93,7 @@ def project_card(template: Template, project_id: str, project: dict, cover: str,
         status_tone=escape(status.get("tone", "")), status_label=escape(status_label),
         status_hidden="" if status_label.strip() else " hidden", category=escape(text(project.get("category"))),
         heading=external_link(primary["url"], name, title=True) if primary else escape(name),
+        summary=escape(text(project.get("summary")) or text(project.get("description"))),
         description=escape(text(project.get("description"))), development=escape(development),
         development_hidden="" if development else " hidden", stack="".join(stack), sources=" ".join(source_links),
     )
@@ -102,9 +103,17 @@ def build(destination: Path) -> None:
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copytree(ROOT / "assets", destination / "assets", dirs_exist_ok=True)
     shutil.copytree(ROOT / "content", destination / "content", dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns("resume.md"))
+                    ignore=shutil.ignore_patterns("resume.md", "resume.pdf"))
     for name in ("styles.css", "app.js", "terminal.js"):
         shutil.copy2(ROOT / name, destination / name)
+
+    editor = destination / "admin"
+    editor.mkdir(exist_ok=True)
+    for name in ("styles.css", "editor.js", "github.js"):
+        shutil.copy2(ROOT / "admin" / name, editor / name)
+    page = (ROOT / "admin/index.html").read_text(encoding="utf-8")
+    page = page.replace("<!-- github -->", '<script defer src="github.js"></script>')
+    (editor / "index.html").write_text(page, encoding="utf-8")
 
     profile = json.loads((ROOT / "content/portfolio.json").read_text(encoding="utf-8"))
     settings = SITE_DEFAULTS | profile.get("settings", {})
@@ -123,6 +132,14 @@ def build(destination: Path) -> None:
         )
     resume = ROOT / "content/resume.md"
     write_exports(destination, profile, resume.read_text(encoding="utf-8") if experience and resume.is_file() else None)
+    pdf = ROOT / "content/resume.pdf"
+    has_pdf = experience and pdf.is_file()
+    if has_pdf:
+        shutil.copy2(pdf, destination / "resume.pdf")
+    else:
+        (destination / "resume.pdf").unlink(missing_ok=True)
+    intro = profile["intro"]
+    availability = intro.get("availability") or {}
     manifest = {}
     cards = []
     template = Template((ROOT / "scripts/project-card.html").read_text(encoding="utf-8"))
@@ -144,7 +161,12 @@ def build(destination: Path) -> None:
     contact_en = contact_description if isinstance(contact_description, str) else contact_description.get("en") or contact_ru
     channels = contact_links(contacts["links"])
     html = Template((ROOT / "index.html").read_text(encoding="utf-8")).substitute(
-        theme_color="#eaecf0" if default_theme == "light" else "#151c28",
+        theme_color="#f3f6fa" if default_theme == "light" else "#101723",
+        role=escape(text(intro["role"])), description=escape(text(intro["description"])),
+        availability_ru=escape(text(availability)),
+        availability_en=escape(availability.get("en") or text(availability)),
+        availability_hidden="" if text(availability) else " hidden",
+        pdf_hidden="" if has_pdf else " hidden",
         name_ru=escape(names["ru"]), name_en=escape(names["en"]),
         initials=escape("".join(part[0] for part in names["ru"].split()[:2]).upper()),
         contact_ru=escape(contact_ru), contact_en=escape(contact_en),
